@@ -95,6 +95,7 @@ btc-vls-hw-box/
 │   ├── SECURITY_THREAT_MODEL.md   # Adversary profiles, mitigations, red-team matrix & residual risks
 │   └── HARDWARE_MANUFACTURING_AND_FLASHING.md # JLCPCB SMT, FPC assembly rule, flashing & CLN guide
 ├── opensats/                      # Ready-to-submit Q1 2027 (Jan 2027) OpenSats grant package
+│   ├── OPENSATS_FORM_COPY_PASTE.md # Field-by-field copy-paste sheet for opensats.org/apply
 │   ├── GRANT_PROPOSAL_2027Q1.md
 │   ├── BUDGET_AND_MILESTONES.md
 │   ├── DEMO_VIDEO_SCRIPT.md
