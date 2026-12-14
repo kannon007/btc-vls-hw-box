@@ -408,7 +408,7 @@ impl<F: FramHal, N: NorFlashHal, S: SeCounterHal> FramKvvPersister<F, N, S> {
         }
 
         // Sort candidates by generation descending (highest generation first).
-        candidates.sort_by(|a, b| b.1.generation.cmp(&a.1.generation));
+        candidates.sort_by_key(|a| core::cmp::Reverse(a.1.generation));
 
         let (best_slot_b, best_sb) = &candidates[0];
         if best_sb.generation < se_counter {

@@ -660,16 +660,11 @@ fn spawn_pty_server(
                 }
             } else {
                 let mut io = io;
-                loop {
-                    match read_cleartext_request(&mut io) {
-                        Ok(req) => {
-                            let resp = state.handle_wire(req);
-                            if let Err(e) = write_cleartext_response(&mut io, &resp) {
-                                warn!("PTY cleartext write error: {}", e);
-                                break;
-                            }
-                        }
-                        Err(_) => break,
+                while let Ok(req) = read_cleartext_request(&mut io) {
+                    let resp = state.handle_wire(req);
+                    if let Err(e) = write_cleartext_response(&mut io, &resp) {
+                        warn!("PTY cleartext write error: {}", e);
+                        break;
                     }
                 }
             }

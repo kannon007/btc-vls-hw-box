@@ -452,7 +452,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "tempfile",
  "txoo",
  "vls-core",
  "vls-hw-core",
