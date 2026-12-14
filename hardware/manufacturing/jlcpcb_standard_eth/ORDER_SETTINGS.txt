@@ -1,0 +1,38 @@
+BTC VLS Hardware Box (Rev 1.0) — JLCPCB Standard Isolated-Ethernet SKU Order Settings
+=====================================================================================
+Repository: https://github.com/kannon007/btc-vls-hw-box
+
+1. Upload Files to JLCPCB (1-Click PCBA / 3D DFM Viewer)
+   - Gerber ZIP : ../jlcpcb_gerbers.zip
+   - BOM CSV    : ./bom_jlcpcb_standard_eth.csv
+   - CPL CSV    : ./cpl_jlcpcb_standard_eth.csv
+
+2. Mandatory PCB Fabrication Settings
+   - Layers                 : 4 Layers
+   - Dimensions             : 85.0 mm x 65.0 mm (rounded corners R=2.0 mm)
+   - Material               : FR-4 TG155
+   - Stackup                : JLC04161H-7628 (Impedance Controlled, 1.60 mm nominal / 1.72 mm worst-case max)
+   - Outer / Inner Copper   : 1 oz (F.Cu, B.Cu) / 0.5 oz (In1.Cu GND, In2.Cu +3V3)
+   - Surface Finish         : ENIG-RoHS (Immersion Gold)
+   - Solder Mask / Silk     : Green (or Matte Black) / White
+   - Confirm Production File: Yes (verify HR911105A 1500 Vrms magnetics keepout & 4-layer USB moat)
+
+3. PCBA Assembly Configuration (Standard Isolated-Ethernet SKU)
+   - Assembly Side          : Top Side ONLY (single-sided SMD + 3 THT connectors)
+   - Populated PCB Parts    : 150 total (147 SMD + 3 THT: J1, J3, SW5)
+   - Verified LCSC Parts Cost: $31.54 USD (PCBA components, excl. JLCPCB setup/stencil/shipping)
+   - Strictly DNP (Excluded): U7 (ADuM3160), U8 (B0505S-1WR3), C38-C42, J5 (internal SWD dev header)
+   - Populated Moat Jumpers : R36, R37, R38, R39 (0R 1206 jumpers bridging USB port to local MCU)
+   - NOTE on R32/R33        : Standard SKU uses R34/R35 (22R) + R32/R33 (22R; may optionally substitute 0R
+                              for 22R total series resistance; both operate within USB 2.0 FS 12 Mbps spec).
+
+4. Off-PCB Final Assembly Items (Not in JLCPCB PCBA CSV; +$4.15 USD -> $35.69 Total Electronics)
+   - DISP1 : 2.0" 240x320 ST7789 SPI4 IPS TFT Module (GMT020-02-FPC12, $3.80) — plugs into J4 FPC ZIF
+   - CELL1 : CR1220 3V Lithium Coin Cell ($0.35) — snaps into BT1 holder for VBAT RTC backup
+
+5. Critical Assembly Warnings
+   - J4 (12-pin 0.5 mm FPC ZIF): Standard reflow profile OK; if hand-reworking, use BOTTOM HOT-PLATE ONLY
+     (never direct hot-air gun, which melts the ZIF actuator latch).
+   - J5 (2x3 2.54 mm SWD header): Leave UNPOPULATED in production units (sealed inside enclosure).
+   - Confirm 3D DFM orientation of U0 (LQFP-100 Pin 1), U6 (QFN-24 rot 270 deg), U1 (SO-8-EP rot 180 deg),
+     Q1 (TO-252 rot 270 deg), and polarized diodes D1-D6, D10 before placing order.

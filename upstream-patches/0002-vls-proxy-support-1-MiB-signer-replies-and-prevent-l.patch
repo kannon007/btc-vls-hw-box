@@ -1,0 +1,386 @@
+From 05f1862414b095ebdf6dbec6c7ccca5d5416c08b Mon Sep 17 00:00:00 2001
+From: BTC VLS Hardware Box Contributors <dev@btc-vls-hw-box.local>
+Date: Sun, 13 Dec 2026 13:57:35 +0800
+Subject: [PATCH 2/2] vls-proxy: support 1 MiB signer replies and prevent
+ log_reply panics (fixes #597)
+
+Signer replies such as ReverseWatchesReply with ~4,000 outpoints exceed
+the 128 KiB MAX_MESSAGE_SIZE request limit (~144 KiB), causing panics in
+log_reply! (at debug level) and NodePortFront::reverse_watches() (at any
+log level). Additionally, msgs::read_raw allocated wire-supplied lengths
+without an upper bound (#596).
+
+- Add MAX_REPLY_MESSAGE_SIZE (1 MiB) and *_with_max_size helpers in
+  vls-protocol/src/msgs.rs, and bound read_raw against it before allocation.
+- Update log_reply! in vls-common/src/macros.rs to decode with the 1 MiB
+  reply limit and log a warning instead of panicking on parse errors.
+- Update vls-proxy/src/serial.rs and vls-proxy/src/portfront.rs to read
+  and parse signer replies up to 1 MiB cleanly.
+- Add unit tests in vls-protocol and vls-proxy reproducing the 4,000-outpoint
+  (>128 KiB) ReverseWatchesReply case and oversized length rejection.
+---
+ vls-common/src/macros.rs   | 31 ++++++++++++--
+ vls-protocol/src/msgs.rs   | 85 +++++++++++++++++++++++++++++++++++---
+ vls-proxy/src/portfront.rs | 66 +++++++++++++++++++++++++----
+ vls-proxy/src/serial.rs    | 19 +++++++--
+ 4 files changed, 180 insertions(+), 21 deletions(-)
+
+diff --git a/vls-common/src/macros.rs b/vls-common/src/macros.rs
+index b24a352..e076306 100644
+--- a/vls-common/src/macros.rs
++++ b/vls-common/src/macros.rs
+@@ -33,14 +33,37 @@ macro_rules! log_request {
+ macro_rules! log_reply {
+     ($reply_bytes:expr) => {
+         if log::log_enabled!(log::Level::Debug) {
+-            let reply = msgs::from_vec($reply_bytes.clone()).expect("parse reply failed");
+-            log_pretty!(debug, reply);
++            match msgs::from_vec_with_max_size(
++                $reply_bytes.clone(),
++                msgs::MAX_REPLY_MESSAGE_SIZE,
++            ) {
++                Ok(reply) => {
++                    log_pretty!(debug, reply);
++                }
++                Err(err) => log::warn!(
++                    "failed to parse reply ({} bytes) for debug logging: {:?}",
++                    $reply_bytes.len(),
++                    err
++                ),
++            }
+         }
+     };
+     ($reply_bytes:expr, $self:expr) => {
+         if log::log_enabled!(log::Level::Debug) {
+-            let reply = msgs::from_vec($reply_bytes.clone()).expect("parse reply failed");
+-            log_pretty!(debug, reply, $self);
++            match msgs::from_vec_with_max_size(
++                $reply_bytes.clone(),
++                msgs::MAX_REPLY_MESSAGE_SIZE,
++            ) {
++                Ok(reply) => {
++                    log_pretty!(debug, reply, $self);
++                }
++                Err(err) => log::warn!(
++                    "{:?}: failed to parse reply ({} bytes) for debug logging: {:?}",
++                    $self.client_id,
++                    $reply_bytes.len(),
++                    err
++                ),
++            }
+         }
+     };
+ }
+diff --git a/vls-protocol/src/msgs.rs b/vls-protocol/src/msgs.rs
+index 7b8a889..e185eda 100644
+--- a/vls-protocol/src/msgs.rs
++++ b/vls-protocol/src/msgs.rs
+@@ -31,6 +31,8 @@ use txoo::proof::{ProofType, TxoProof};
+ use log::error;
+ 
+ const MAX_MESSAGE_SIZE: u32 = 128 * 1024;
++/// Maximum size for signer replies (e.g. large ForwardWatchesReply / ReverseWatchesReply), 1 MiB.
++pub const MAX_REPLY_MESSAGE_SIZE: u32 = 1024 * 1024;
+ 
+ // Error codes used to demarcate Message::SignerError instances
+ pub const CODE_ORPHAN_BLOCK: u16 = 401;
+@@ -1312,7 +1314,13 @@ pub fn read_message<R: Read, T: DeBolt>(reader: &mut R) -> Result<T> {
+ /// - u16 packet type
+ /// - data
+ pub fn read_raw<R: Read>(reader: &mut R) -> Result<Vec<u8>> {
++    read_raw_with_max_size(reader, MAX_REPLY_MESSAGE_SIZE)
++}
++
++/// Read a raw length-framed message enforcing an upper size limit before allocation.
++pub fn read_raw_with_max_size<R: Read>(reader: &mut R, max_size: u32) -> Result<Vec<u8>> {
+     let len = reader.read_u32_be()?;
++    check_message_length_with_max(len, max_size)?;
+     let mut data = Vec::new();
+     data.resize(len as usize, 0);
+     reader.read_exact(&mut data)?;
+@@ -1323,10 +1331,15 @@ pub fn read_raw<R: Read>(reader: &mut R) -> Result<Vec<u8>> {
+ ///
+ /// - u16 packet type
+ /// - data
+-pub fn from_vec(mut v: Vec<u8>) -> Result<Message> {
+-    let len = v.len();
++pub fn from_vec(v: Vec<u8>) -> Result<Message> {
++    from_vec_with_max_size(v, MAX_MESSAGE_SIZE)
++}
++
++/// Read a BOLT message from a vector with an explicit maximum size limit.
++pub fn from_vec_with_max_size(mut v: Vec<u8>, max_size: u32) -> Result<Message> {
++    let len = u32::try_from(v.len()).map_err(|_| Error::MessageTooLarge)?;
+     let mut cursor = io::Cursor::new(&mut v);
+-    from_reader(&mut cursor, len as u32)
++    from_reader_with_max_size(&mut cursor, len, max_size)
+ }
+ 
+ pub fn message_name_from_vec(v: &[u8]) -> String {
+@@ -1342,7 +1355,16 @@ pub fn message_name_from_vec(v: &[u8]) -> String {
+ /// - u16 packet type
+ /// - data
+ pub fn from_reader<R: Read>(reader: &mut R, len: u32) -> Result<Message> {
+-    check_message_length(len)?;
++    from_reader_with_max_size(reader, len, MAX_MESSAGE_SIZE)
++}
++
++/// Read a BOLT message from a reader with an explicit maximum size limit.
++pub fn from_reader_with_max_size<R: Read>(
++    reader: &mut R,
++    len: u32,
++    max_size: u32,
++) -> Result<Message> {
++    check_message_length_with_max(len, max_size)?;
+     let mut take = Take::new(Box::new(reader), len as u64);
+ 
+     let message_type = take.read_u16_be()?;
+@@ -1361,11 +1383,15 @@ pub fn from_reader<R: Read>(reader: &mut R, len: u32) -> Result<Message> {
+ }
+ 
+ fn check_message_length(len: u32) -> Result<()> {
++    check_message_length_with_max(len, MAX_MESSAGE_SIZE)
++}
++
++fn check_message_length_with_max(len: u32, max_size: u32) -> Result<()> {
+     if len < 2 {
+         return Err(Error::ShortRead);
+     }
+-    if len > MAX_MESSAGE_SIZE {
+-        error!("message too large {}", len);
++    if len > max_size {
++        error!("message too large {} > {}", len, max_size);
+         return Err(Error::MessageTooLarge);
+     }
+     Ok(())
+@@ -1658,6 +1684,53 @@ mod tests {
+         assert!(rendered.contains("UNHANDLED MESSAGE #65535"), "unexpected display: {}", rendered);
+     }
+ 
++    #[test]
++    fn large_reply_1mib_limit_test() {
++        use bitcoin::hashes::Hash;
++        // 4,000 outpoints * 36 bytes = 144,000 bytes (> 128 KiB MAX_MESSAGE_SIZE, < 1 MiB)
++        let outpoints: Vec<OutPoint> = (0u32..4000)
++            .map(|i| OutPoint {
++                txid: Txid::from_byte_array([i as u8; 32]),
++                vout: i,
++            })
++            .collect();
++        let reply = ReverseWatchesReply {
++            txids: Array(Vec::new()),
++            outpoints: Array(outpoints),
++        };
++        let bytes = reply.as_vec();
++        assert!(bytes.len() > MAX_MESSAGE_SIZE as usize);
++        assert!(bytes.len() <= MAX_REPLY_MESSAGE_SIZE as usize);
++
++        // Default 128 KiB limit rejects it (reproducing #597)
++        assert!(matches!(from_vec(bytes.clone()), Err(Error::MessageTooLarge)));
++
++        // 1 MiB reply limit decodes it cleanly
++        match from_vec_with_max_size(bytes.clone(), MAX_REPLY_MESSAGE_SIZE).unwrap() {
++            Message::ReverseWatchesReply(decoded) => assert_eq!(decoded.outpoints.0.len(), 4000),
++            other => panic!("unexpected message: {:?}", other),
++        }
++
++        // read_raw_with_max_size accepts valid 1 MiB frame and rejects > 1 MiB / u32::MAX without OOM
++        let mut framed = (bytes.len() as u32).to_be_bytes().to_vec();
++        framed.extend_from_slice(&bytes);
++        let mut cursor = Cursor::new(framed);
++        let raw = read_raw_with_max_size(&mut cursor, MAX_REPLY_MESSAGE_SIZE).unwrap();
++        assert_eq!(raw.len(), bytes.len());
++
++        let mut oversize = (MAX_REPLY_MESSAGE_SIZE + 1).to_be_bytes().to_vec();
++        assert!(matches!(
++            read_raw_with_max_size(&mut Cursor::new(&mut oversize), MAX_REPLY_MESSAGE_SIZE),
++            Err(Error::MessageTooLarge)
++        ));
++
++        let mut dos_len = u32::MAX.to_be_bytes().to_vec();
++        assert!(matches!(
++            read_raw(&mut Cursor::new(&mut dos_len)),
++            Err(Error::MessageTooLarge)
++        ));
++    }
++
+     #[derive(SerBolt, Debug, Encodable, Decodable)]
+     #[message_id(9999)]
+     pub struct TestTlvWithDupTags {
+diff --git a/vls-proxy/src/portfront.rs b/vls-proxy/src/portfront.rs
+index 0e74d1b..1146df8 100644
+--- a/vls-proxy/src/portfront.rs
++++ b/vls-proxy/src/portfront.rs
+@@ -105,7 +105,7 @@ impl NodePortFront {
+             .handle_message(msgs::NodeInfo {}.as_vec())
+             .await
+             .expect("NodeInfo failed");
+-        if let Ok(Message::NodeInfoReply(m)) = msgs::from_vec(reply) {
++        if let Ok(Message::NodeInfoReply(m)) = msgs::from_vec_with_max_size(reply, msgs::MAX_REPLY_MESSAGE_SIZE) {
+             let xpubkey = Xpub::decode(&m.bip32.0).expect("NodeInfoReply bip32 xpubkey");
+             let heartbeat_pubkey = xpubkey.public_key;
+             let node_id = PublicKey::from_slice(&m.node_id.0).expect("NodeInfoReply node_id");
+@@ -130,7 +130,7 @@ impl NodePortFront {
+                     msgs::BlockChunk { hash: block_hash, offset, content: Octets(chunk.to_vec()) };
+                 let reply_bytes =
+                     self.signer_port.handle_message(req.as_vec()).await.expect("BlockChunk failed");
+-                let result = msgs::from_vec(reply_bytes);
++                let result = msgs::from_vec_with_max_size(reply_bytes, msgs::MAX_REPLY_MESSAGE_SIZE);
+                 match result {
+                     Ok(Message::BlockChunkReply(_)) => {}
+                     _ => panic!("unexpected {:?} when looking for BlockChunkReply", result),
+@@ -188,7 +188,7 @@ impl ChainTrack for NodePortFront {
+         self.wait_ready().await;
+         let req = msgs::TipInfo {};
+         let reply = self.signer_port.handle_message(req.as_vec()).await.expect("TipInfo failed");
+-        if let Ok(Message::TipInfoReply(m)) = msgs::from_vec(reply) {
++        if let Ok(Message::TipInfoReply(m)) = msgs::from_vec_with_max_size(reply, msgs::MAX_REPLY_MESSAGE_SIZE) {
+             (m.height, m.block_hash)
+         } else {
+             panic!("unexpected TipInfoReply");
+@@ -200,7 +200,7 @@ impl ChainTrack for NodePortFront {
+         let req = msgs::ForwardWatches {};
+         let reply =
+             self.signer_port.handle_message(req.as_vec()).await.expect("ForwardWatches failed");
+-        match msgs::from_vec(reply) {
++        match msgs::from_vec_with_max_size(reply, msgs::MAX_REPLY_MESSAGE_SIZE) {
+             Ok(Message::ForwardWatchesReply(m)) => (m.txids.0, m.outpoints.0),
+             Ok(m) => panic!("unexpected {:?}", m),
+             Err(e) => panic!("unexpected error {:?}", e),
+@@ -212,7 +212,7 @@ impl ChainTrack for NodePortFront {
+         let req = msgs::ReverseWatches {};
+         let reply =
+             self.signer_port.handle_message(req.as_vec()).await.expect("ReverseWatches failed");
+-        match msgs::from_vec(reply) {
++        match msgs::from_vec_with_max_size(reply, msgs::MAX_REPLY_MESSAGE_SIZE) {
+             Ok(Message::ReverseWatchesReply(m)) => (m.txids.0, m.outpoints.0),
+             Ok(m) => panic!("unexpected {:?}", m),
+             Err(e) => panic!("unexpected error {:?}", e),
+@@ -229,7 +229,7 @@ impl ChainTrack for NodePortFront {
+             unspent_proof: Some(DebugTxoProof(proof)),
+         };
+         let reply = self.signer_port.handle_message(req.as_vec()).await.expect("AddBlock failed");
+-        match msgs::from_vec(reply) {
++        match msgs::from_vec_with_max_size(reply, msgs::MAX_REPLY_MESSAGE_SIZE) {
+             Ok(Message::AddBlockReply(_)) => return,
+             Ok(Message::SignerError(msgs::SignerError { code, message })) => match code {
+                 msgs::CODE_ORPHAN_BLOCK => {
+@@ -254,7 +254,7 @@ impl ChainTrack for NodePortFront {
+         };
+         let reply =
+             self.signer_port.handle_message(req.as_vec()).await.expect("RemoveBlock failed");
+-        if let Ok(Message::RemoveBlockReply(_)) = msgs::from_vec(reply) {
++        if let Ok(Message::RemoveBlockReply(_)) = msgs::from_vec_with_max_size(reply, msgs::MAX_REPLY_MESSAGE_SIZE) {
+             return;
+         } else {
+             panic!("unexpected RemoveBlockReply");
+@@ -266,7 +266,7 @@ impl ChainTrack for NodePortFront {
+         let req = msgs::GetHeartbeat {};
+         let reply =
+             self.signer_port.handle_message(req.as_vec()).await.expect("GetHeartbeat failed");
+-        if let Ok(Message::GetHeartbeatReply(m)) = msgs::from_vec(reply) {
++        if let Ok(Message::GetHeartbeatReply(m)) = msgs::from_vec_with_max_size(reply, msgs::MAX_REPLY_MESSAGE_SIZE) {
+             let mut ser_hb = m.heartbeat.0;
+             serde_bolt::from_vec(&mut ser_hb).expect("bad heartbeat")
+         } else {
+@@ -274,3 +274,53 @@ impl ChainTrack for NodePortFront {
+         }
+     }
+ }
++
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use bitcoin::hashes::Hash;
++    use vls_protocol::serde_bolt::Array;
++    use vls_protocol_client::ClientResult;
++
++    struct LargeReverseWatchesPort {
++        reply_bytes: Vec<u8>,
++    }
++
++    #[async_trait]
++    impl SignerPort for LargeReverseWatchesPort {
++        async fn handle_message(&self, _message: Vec<u8>) -> ClientResult<Vec<u8>> {
++            Ok(self.reply_bytes.clone())
++        }
++
++        fn is_ready(&self) -> bool {
++            true
++        }
++    }
++
++    #[tokio::test]
++    async fn test_reverse_watches_over_128kib_within_1mib() {
++        // Regression test for GitLab issue #597:
++        // 4,000 outpoints exceeds the 128 KiB MAX_MESSAGE_SIZE limit (~144 KiB)
++        // and previously panicked NodePortFront::reverse_watches().
++        let outpoints: Vec<OutPoint> = (0u32..4000)
++            .map(|i| OutPoint {
++                txid: Txid::from_byte_array([i as u8; 32]),
++                vout: i,
++            })
++            .collect();
++        let reply = msgs::ReverseWatchesReply {
++            txids: Array(Vec::new()),
++            outpoints: Array(outpoints),
++        };
++        let reply_bytes = reply.as_vec();
++        assert!(reply_bytes.len() > 128 * 1024);
++        assert!(reply_bytes.len() <= msgs::MAX_REPLY_MESSAGE_SIZE as usize);
++
++        let port = Arc::new(LargeReverseWatchesPort { reply_bytes });
++        let front = NodePortFront::new(port, Network::Regtest);
++        let (txids, decoded_outpoints) = front.reverse_watches().await;
++        assert!(txids.is_empty());
++        assert_eq!(decoded_outpoints.len(), 4000);
++    }
++}
+diff --git a/vls-proxy/src/serial.rs b/vls-proxy/src/serial.rs
+index fcaa773..3ba3116 100644
+--- a/vls-proxy/src/serial.rs
++++ b/vls-proxy/src/serial.rs
+@@ -182,7 +182,7 @@ impl SignerPort for SerialSignerPort {
+             msgs::write_vec(serial, message)?;
+             msgs::read_serial_response_header(serial, serial.sequence)?;
+             serial.sequence = serial.sequence.wrapping_add(1);
+-            let result = msgs::read_raw(serial);
++            let result = msgs::read_raw_with_max_size(serial, msgs::MAX_REPLY_MESSAGE_SIZE);
+             if let Err(ref err) = result {
+                 log_error!(err);
+             }
+@@ -301,7 +301,20 @@ impl<C: 'static + Client> SignerLoop<C> {
+                         }
+                     }
+                     let reply_bytes = self.do_proxy_msg(raw_msg)?;
+-                    let reply = msgs::from_vec(reply_bytes.clone()).expect("parse reply failed");
++                    let reply = match msgs::from_vec_with_max_size(
++                        reply_bytes.clone(),
++                        msgs::MAX_REPLY_MESSAGE_SIZE,
++                    ) {
++                        Ok(reply) => reply,
++                        Err(err) => {
++                            warn!(
++                                "failed to parse preapproval reply ({} bytes): {:?}",
++                                reply_bytes.len(),
++                                err
++                            );
++                            continue;
++                        }
++                    };
+                     // Did we just witness an approval?
+                     match reply {
+                         Message::PreapproveKeysendReply(pkr) =>
+@@ -380,7 +393,7 @@ impl<C: 'static + Client> SignerLoop<C> {
+         msgs::write_vec(serial, message)?;
+         msgs::read_serial_response_header(serial, serial.sequence)?;
+         serial.sequence = serial.sequence.wrapping_add(1);
+-        let reply = msgs::read_raw(serial)?;
++        let reply = msgs::read_raw_with_max_size(serial, msgs::MAX_REPLY_MESSAGE_SIZE)?;
+         info!("handle_message {}: got reply {}", self.log_prefix, hex::encode(&reply));
+         Ok(reply)
+     }
+-- 
+2.34.1
+

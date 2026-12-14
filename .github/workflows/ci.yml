@@ -1,0 +1,202 @@
+name: BTC VLS Hardware Box CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-host-and-redteam:
+    name: Rust Host Tests, Clippy & Adversarial Red-Team
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo registry and builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            firmware -> target
+            bridge -> target
+            sim/harness -> target
+
+      - name: Clippy & unit tests (firmware workspace)
+        working-directory: firmware
+        run: |
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked -- --nocapture
+
+      - name: Clippy & unit tests (bridge workspace)
+        working-directory: bridge
+        run: |
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked -- --nocapture
+
+      - name: Clippy (sim/harness)
+        working-directory: sim/harness
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Run 10-vector adversarial host-compromise red-team suite
+        run: |
+          cargo run --release --locked --manifest-path sim/harness/Cargo.toml --bin sim-adversarial -- \
+            --report-out /tmp/ci-adversarial.json
+          python3 -c '
+          import json
+          r = json.load(open("/tmp/ci-adversarial.json"))
+          assert r["all_passed"] and r["passed_vectors"] == 10, f"Adversarial failure: {r}"
+          pv, tv = r["passed_vectors"], r["total_vectors"]
+          print(f"Adversarial red-team PASS: {pv}/{tv}")
+          '
+
+      - name: Run 1,000-HTLC Noise XK stress & 100-block deep reorg benchmark
+        run: |
+          cargo run --release --locked --manifest-path sim/harness/Cargo.toml --bin sim-htlc-bench -- \
+            --htlc-count 1000 --reorg-depth 100 --report-out /tmp/ci-htlc.json
+          python3 -c '
+          import json
+          r = json.load(open("/tmp/ci-htlc.json"))
+          assert r["all_passed"] and r["reorg_passed"] and r["large_frame_597_passed"], f"HTLC bench failure: {r}"
+          s = r["htlc_routing_stress"]
+          p50, p99, ops = s["p50_ms"], s["p99_ms"], s["throughput_ops_per_sec"]
+          print(f"HTLC bench PASS: P50={p50:.3f}ms P99={p99:.3f}ms ops/s={ops:.1f}")
+          '
+
+  embedded-cortex-m7:
+    name: Embedded STM32H743 Build & Bare-Metal Cortex-M7 QEMU
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM bare-metal toolchain & QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-arm-none-eabi \
+            binutils-arm-none-eabi \
+            libnewlib-arm-none-eabi \
+            qemu-system-arm
+
+      - name: Install Rust stable toolchain (thumbv7em-none-eabihf)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+
+      - name: Cache Cargo registry and embedded targets
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            firmware/vls-hw-stm32h7 -> target
+            firmware/vls-hw-qemu -> target
+
+      - name: Verify zero forbidden VLS workarounds in STM32H7 build graph
+        working-directory: firmware/vls-hw-stm32h7
+        run: |
+          FEATURES="$(cargo tree --locked -e features -i vls-core)"
+          echo "${FEATURES}"
+          for bad in secp-lowmemory tracker_size_workaround timeless_workaround developer; do
+            if echo "${FEATURES}" | grep -q "${bad}"; then
+              echo "ERROR: Forbidden VLS feature enabled: ${bad}" >&2
+              exit 1
+            fi
+          done
+
+      - name: Build STM32H743VIT6 production firmware & enforce 2MiB Flash / 1MiB SRAM budget
+        working-directory: firmware/vls-hw-stm32h7
+        run: |
+          cargo build --release --locked --target thumbv7em-none-eabihf
+          ELF="target/thumbv7em-none-eabihf/release/vls-hw-stm32h7"
+          arm-none-eabi-size "${ELF}"
+          arm-none-eabi-size "${ELF}" | python3 -c '
+          import sys
+          lines = [l.strip() for l in sys.stdin if l.strip()]
+          cols = lines[-1].split()
+          text, data, bss = int(cols[0]), int(cols[1]), int(cols[2])
+          flash = text + data
+          sram = data + bss
+          print(f"STM32H743 measured Flash={flash} B (<= 2097152 B), Static RAM={sram} B (<= 1048576 B)")
+          assert flash <= 2097152, f"Flash overflow: {flash} > 2097152"
+          assert sram <= 1048576, f"SRAM overflow: {sram} > 1048576"
+          '
+
+      - name: Build bare-metal Cortex-M7 QEMU ELFs (selftest & uart_daemon)
+        working-directory: firmware/vls-hw-qemu
+        run: |
+          cargo build --release --locked --target thumbv7em-none-eabihf --features selftest --bin vls-hw-qemu
+          cargo build --release --locked --target thumbv7em-none-eabihf --no-default-features --features uart_daemon --bin vls-hw-qemu-daemon
+
+      - name: Execute bare-metal Cortex-M7 QEMU selftest (mps2-an500)
+        run: |
+          timeout 180 qemu-system-arm \
+            -cpu cortex-m7 \
+            -machine mps2-an500 \
+            -nographic \
+            -monitor none \
+            -serial stdio \
+            -semihosting-config enable=on,target=native \
+            -kernel firmware/vls-hw-qemu/target/thumbv7em-none-eabihf/release/vls-hw-qemu | tee /tmp/qemu-selftest.log
+          grep -q "ALL CORTEX-M7 QEMU SELFTESTS PASSED" /tmp/qemu-selftest.log
+
+  hardware-and-hygiene:
+    name: Enclosure Tolerances & Repository Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify enclosure worst-case positive tolerances (85.10x65.10x1.72 mm, 20/20 PASS)
+        run: python3 hardware/enclosure/verify_tolerances.py
+
+      - name: Verify zero CRLF line endings in shell scripts
+        run: |
+          python3 -c '
+          import pathlib, sys
+          bad = [str(p) for p in pathlib.Path(".").rglob("*.sh") if b"\r\n" in p.read_bytes()]
+          if bad:
+              print("CRLF found in shell scripts:", bad, file=sys.stderr)
+              sys.exit(1)
+          print("All .sh scripts verified LF-only.")
+          '
+
+      - name: Verify zero leaked local host paths or private secrets
+        run: |
+          python3 -c '
+          import pathlib, re, sys
+          patterns = [
+              ("windows-abs-path", re.compile(r"[A-Za-z]:[/\\]{1,2}(?:Users|Documents and Settings)[/\\]", re.IGNORECASE)),
+              ("macos-user-path", re.compile(r"/Users/[A-Za-z0-9._-]+/")),
+              ("linux-home-path", re.compile(r"/home/(?!runner\b)[A-Za-z0-9._-]+/")),
+              ("wsl-mnt-path", re.compile(r"/mnt/[a-z]/[A-Za-z0-9._-]+/")),
+              ("private-key-header", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
+              ("token-prefix", re.compile(r"\b(ghp_|github_pat_|glpat-|sk_live_|AKIA[0-9A-Z]{16})")),
+          ]
+          skip_dirs = {".git", "target", "__pycache__", ".github"}
+          text_exts = {".md", ".rs", ".toml", ".py", ".sh", ".yml", ".yaml", ".json", ".csv", ".txt", ".scad", ".repl", ".resc", ".patch", ".kicad_sch", ".kicad_pcb", ".kicad_pro"}
+          hits = []
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file() or any(part in skip_dirs for part in p.parts):
+                  continue
+              if p.suffix.lower() not in text_exts and p.name != "Dockerfile":
+                  continue
+              content = p.read_text(encoding="utf-8", errors="ignore")
+              for name, rx in patterns:
+                  if rx.search(content):
+                      hits.append(f"{p}: matched {name}")
+          if hits:
+              print("Hygiene check FAILED:\n" + "\n".join(hits), file=sys.stderr)
+              sys.exit(1)
+          print("Zero leaked local host paths or secrets detected.")
+          '

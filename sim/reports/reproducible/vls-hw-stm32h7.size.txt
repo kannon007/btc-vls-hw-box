@@ -1,0 +1,2 @@
+   text	   data	    bss	    dec	    hex	filename
+2045476	      4	 770992	2816472	 2af9d8	vls-hw-stm32h7.elf

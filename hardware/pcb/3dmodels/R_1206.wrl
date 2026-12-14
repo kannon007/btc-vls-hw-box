@@ -1,0 +1,15 @@
+#VRML V2.0 utf8
+# BTC VLS Hardware Box Rev 1.0 procedural 3D model
+
+Transform {
+  translation 0.00000 -0.00000 0.11181
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.100 0.100 0.120 specularColor 0.200 0.200 0.220 shininess 0.25 ambientIntensity 0.25 transparency 0.00 } } geometry Box { size 0.86614 0.60472 0.20787 } } ]
+}
+Transform {
+  translation -0.53150 -0.00000 0.10827
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.19685 0.62992 0.21654 } } ]
+}
+Transform {
+  translation 0.53150 -0.00000 0.10827
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.19685 0.62992 0.21654 } } ]
+}

@@ -1,0 +1,43 @@
+# Rust build outputs (keep all Cargo.lock files for --locked reproducible builds)
+**/target/
+**/*.rs.bk
+!**/Cargo.lock
+
+# Simulation scratch, caches & Python bytecode
+sim/work/
+tmp/
+.cache/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# KiCad backups, lock files & rescue caches
+hardware/pcb/*-backups/
+hardware/pcb/*.bak
+hardware/pcb/fp-info-cache
+hardware/pcb/*-rescue.*
+hardware/pcb/*.lck
+hardware/pcb/~*.lck
+hardware/pcb/*.kicad_pcb-bak
+hardware/pcb/*.kicad_sch-bak
+
+# Logs & local runtime secrets
+*.log
+.env
+.env.*
+pairing.json
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# Explicitly preserve canonical release, manufacturing, render, STL & benchmark artifacts
+!hardware/manufacturing/**
+!hardware/renders/**
+!hardware/enclosure/*.stl
+!sim/reports/**

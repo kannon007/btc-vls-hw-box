@@ -1,0 +1,363 @@
+{
+  "generated_at_utc": "2026-12-13T08:46:32.211025+00:00",
+  "vls_upstream_rev": "fcdb7805bbdf5b4900ccee25ecb61dacafd2e5d4",
+  "forbidden_workarounds_enabled": {
+    "secp_lowmemory": false,
+    "tracker_size_workaround": false,
+    "timeless_workaround": false,
+    "vls_permissive": false
+  },
+  "summary": {
+    "suites_present": 6,
+    "suites_passed": 6,
+    "all_passed": true,
+    "suite_status": {
+      "qemu_cortex_m7": true,
+      "htlc_1000_and_reorg_100": true,
+      "regtest_cln_e2e": true,
+      "adversarial_red_team": true,
+      "reproducible_build_stm32h7": true,
+      "upstream_vls_patches": true
+    }
+  },
+  "suites": {
+    "qemu_cortex_m7": {
+      "suite": "qemu-cortex-m7-mps2-an500",
+      "target": "thumbv7em-none-eabihf",
+      "machine": "mps2-an500",
+      "cpu": "cortex-m7",
+      "wall_elapsed_ms": 4690,
+      "vls_hw_qemu_size": {
+        "text_bytes": 2093080,
+        "data_bytes": 4,
+        "bss_bytes": 3145784,
+        "dec_bytes": 5238868,
+        "flash_bytes": 2093084,
+        "static_ram_bytes": 3145788
+      },
+      "vls_hw_qemu_daemon_size": {
+        "text_bytes": 2082136,
+        "data_bytes": 4,
+        "bss_bytes": 3014712,
+        "dec_bytes": 5096852,
+        "flash_bytes": 2082140,
+        "static_ram_bytes": 3014716
+      },
+      "vls_hw_stm32h7_size": {
+        "text_bytes": 2045476,
+        "data_bytes": 4,
+        "bss_bytes": 770992,
+        "dec_bytes": 2816472,
+        "flash_bytes": 2045480,
+        "static_ram_bytes": 770996
+      },
+      "selftest_metrics": {
+        "target": "thumbv7em-none-eabihf",
+        "machine": "mps2-an500",
+        "max_reorg_size": 100,
+        "boot_us": 218156,
+        "hsmd_init_us": 3869,
+        "ecdsa_heartbeat_sign_us": {
+          "min": 1294,
+          "avg": 2802,
+          "max": 15638
+        },
+        "commit_sign_avg_us": 17534,
+        "noise_xk_cobs_us": 54185,
+        "heap_capacity_bytes": 786432,
+        "heap_peak_bytes": 633272,
+        "alloc_failures": 0,
+        "channels_10": {
+          "heap_cur": 44617,
+          "heap_peak": 58317,
+          "fram_used": 18398,
+          "nor_cold": 0,
+          "compactions": 0
+        },
+        "channels_50": {
+          "heap_cur": 198682,
+          "heap_peak": 323048,
+          "fram_used": 19715,
+          "nor_cold": 25223,
+          "compactions": 2
+        },
+        "channels_100": {
+          "heap_cur": 390366,
+          "heap_peak": 633272,
+          "fram_used": 73256,
+          "nor_cold": 49475,
+          "compactions": 7
+        },
+        "anti_rollback_rejected": true,
+        "tearing_cuts_passed": 5,
+        "total_us": 3355634
+      },
+      "uart_daemon_noise_xk_handshake": {
+        "executed": true,
+        "passed": true,
+        "ping_output": "[2026-12-13T08:42:54Z INFO  vls_hw_proxy::transport_client] Connected to Hardware Box over Noise XK COBS-CRC32 TCP 127.0.0.1:17709 (SAS=892876)\nPING_OK target=TcpCobs(\"127.0.0.1:17709\") sas=892876 rtt_us=139039"
+      },
+      "parsed_telemetry": {
+        "MAX_REORG_SIZE": 100,
+        "heap_cur_B": 390366,
+        "peak_B": 7740,
+        "min_us": 1294,
+        "avg_us": 2802,
+        "max_us": 15638,
+        "fram_B": 73256,
+        "compactions": 7,
+        "gen": 113,
+        "se": 113,
+        "heap_peak_B": 633272,
+        "stored_gen": 113,
+        "se_counter": 114,
+        "alarms_rendered": 1
+      },
+      "uart0_lines": [
+        "================================================================",
+        " BTC VLS HARDWARE BOX - CORTEX-M7 BARE-METAL QEMU SELFTEST",
+        " Target: thumbv7em-none-eabihf | Machine: mps2-an500 (25 MHz)",
+        "================================================================",
+        "[PASS] Invariant: MAX_REORG_SIZE=100 (no tracker_size_workaround, no timeless_workaround)",
+        "[PASS] Booted real VLS SignerEngine in 218156 us (heap_cur=6455B peak=7740B)",
+        "[PASS] Real VLS HsmdInit completed in 3869 us",
+        "[PASS] Real ECDSA VLS Heartbeat Sign+Verify x10: min=1294us avg=2802us max=15638us",
+        "[BENCH]  10 channels: heap_cur= 44617B heap_peak= 58317B/786432B fram=18398B nor_cold=     0B compactions=0 gen=23 se=23",
+        "[BENCH]  50 channels: heap_cur=198682B heap_peak=323048B/786432B fram=19715B nor_cold= 25223B compactions=2 gen=63 se=63",
+        "[BENCH] 100 channels: heap_cur=390366B heap_peak=633272B/786432B fram=73256B nor_cold= 49475B compactions=7 gen=113 se=113",
+        "[PASS] Anti-Rollback Attack REJECTED & HALTED: stored_gen=113 < se_counter=114 (alarms_rendered=1)",
+        "[PASS] Power-Loss Byte-Tearing Recovery passed across 5/5 mid-commit cuts",
+        "[PASS] Noise_XK_25519_ChaChaPoly_BLAKE2s + COBS-CRC32 handshake+AEAD in 54185 us",
+        "QEMU_SELFTEST_JSON:{\"target\":\"thumbv7em-none-eabihf\",\"machine\":\"mps2-an500\",\"max_reorg_size\":100,\"boot_us\":218156,\"hsmd_init_us\":3869,\"ecdsa_heartbeat_sign_us\":{\"min\":1294,\"avg\":2802,\"max\":15638},\"commit_sign_avg_us\":17534,\"noise_xk_cobs_us\":54185,\"heap_capacity_bytes\":786432,\"heap_peak_bytes\":633272,\"alloc_failures\":0,\"channels_10\":{\"heap_cur\":44617,\"heap_peak\":58317,\"fram_used\":18398,\"nor_cold\":0,\"compactions\":0},\"channels_50\":{\"heap_cur\":198682,\"heap_peak\":323048,\"fram_used\":19715,\"nor_cold\":25223,\"compactions\":2},\"channels_100\":{\"heap_cur\":390366,\"heap_peak\":633272,\"fram_used\":73256,\"nor_cold\":49475,\"compactions\":7},\"anti_rollback_rejected\":true,\"tearing_cuts_passed\":5,\"total_us\":3355634}",
+        "=== ALL CORTEX-M7 QEMU SELFTESTS PASSED (3355634 us) ==="
+      ],
+      "passed": true
+    },
+    "htlc_1000_and_reorg_100": {
+      "suite": "htlc-1000-routing-and-100-block-reorg",
+      "transport": "Noise_XK_25519_ChaChaPoly_BLAKE2s (TCP)",
+      "vls_max_reorg_size": 100,
+      "noise_xk_authenticated": true,
+      "heartbeat_schnorr_verified": true,
+      "large_frame_597_bytes": 144006,
+      "large_frame_597_passed": true,
+      "htlc_routing_stress": {
+        "count": 1000,
+        "min_ms": 0.6608,
+        "p50_ms": 0.8898,
+        "p95_ms": 7.0702,
+        "p99_ms": 15.6706,
+        "max_ms": 25.8995,
+        "mean_ms": 1.6583425229999986,
+        "total_elapsed_secs": 1.659733223,
+        "throughput_ops_per_sec": 602.5064667877652
+      },
+      "reorg_depth_tested": 100,
+      "reorg_initial_height": 100,
+      "reorg_final_height": 101,
+      "reorg_passed": true,
+      "mutual_close_signed": true,
+      "unilateral_force_close_signed": true,
+      "fram_used_bytes": 52588,
+      "fram_capacity_bytes": 131072,
+      "nor_cold_bytes": 13062,
+      "fram_compactions": 44,
+      "final_generation": 2319,
+      "final_se_counter": 2319,
+      "rss_before_kb": 18532,
+      "rss_after_kb": 19400,
+      "all_passed": true
+    },
+    "regtest_cln_e2e": {
+      "suite": "regtest-cln-v25.02.2-e2e",
+      "bitcoind_version": "Bitcoin Core version v28.1.0",
+      "cln_version": "v25.02.2",
+      "steps": {
+        "bitcoind_regtest_boot": {
+          "passed": true,
+          "initial_height": 101
+        },
+        "noise_xk_tcp_and_serial_pty": {
+          "passed": true,
+          "tcp_ping": "PING_OK target=Tcp(\"127.0.0.1:17701\") sas=421145 rtt_us=2324",
+          "serial_pty_ping": "PING_OK target=Serial(\"/tmp/vls-cln-e2e-6qyejq5k/vls_box.pty\") sas=659608 rtt_us=513",
+          "noise_sas_code": "686186",
+          "policy_enforce_balance": true,
+          "recovery_dry_run_ready": true
+        },
+        "cln_vls_hw_boot": {
+          "passed": true,
+          "node_a_id": "02c0c171d21db07e402c123e72ecb9fb01ef764a1efe153fcf785a8885962d9bc1",
+          "node_b_id": "02aadd6798050205848fb24c1ebcdc8c4769117b20625b6796abf152116a4fd908",
+          "hw_chain_height": 101,
+          "hw_generation": 104
+        },
+        "cln_live_payments": {
+          "passed": true,
+          "payments_b_to_a_hw_signed_invoices": 10,
+          "preapprove_invoice_rpc_verified": true,
+          "enforce_balance": true,
+          "p50_payment_ms": 2170.43,
+          "max_payment_ms": 3963.25,
+          "hw_requests_served": 672,
+          "hw_generation": 199,
+          "hw_fram_used_bytes": 55965,
+          "note_cln_outbound_enforce_balance": "CLN hsmd wire v6 lacks htlc_fulfilled(preimage); outbound CLN pays require LDK or CLN preimage hook when VLS enforce_balance=true."
+        },
+        "cln_mutual_close": {
+          "passed": true,
+          "channel_id": "ba8b5593c0f0f4b986b53fe6407c6067b2c24e2cf51e82df7484f09b5ce2e606",
+          "close_txid": "3a3598d90be0d4d14b2149c46b1539fe520723ab145adb6da97484b587408f1f",
+          "physical_confirm_onchain_sweep_txid": "254cf4c9cc5375cd2e3c2fa1a02170dcf859a46c4e49ecc5e897ae979c63be96",
+          "physical_confirm_onchain_sweep_confirmations": 2
+        },
+        "cln_unilateral_force_close_and_sweep": {
+          "passed": true,
+          "channel_id": "6b5313931eb07ad8b4c8522d98c705fffb8e7778b710d683eef79c7526a09d11",
+          "close_type": "unilateral",
+          "close_txid": "4f0a25c3dc9ca6d03a7ceb854acf667cf90bf2f676e01e56b8f7048e5ed82663",
+          "force_close_confirmations": 3,
+          "physical_confirm_sweep_verified": true,
+          "final_chain_height": 130,
+          "final_hw_generation": 227,
+          "final_hw_se_counter": 227,
+          "final_hw_fram_used_bytes": 49141,
+          "heartbeat_verified": true,
+          "note_cln_v25_delayed_sweep_feerate": "CLN v25.02.2 onchaind computes 134 sat / 592 WU = 226 sat/kw < 253 sat/kw on regtest +300-block P2TR delayed sweeps; strict VLS policy-sweep-fee-range enforces >= 253 sat/kw."
+        },
+        "live_file_backed_fram_rollback_halt": {
+          "passed": true,
+          "snapshot_generation": 212,
+          "se_counter_at_attack": 227,
+          "halted": true,
+          "halt_reason": "ROLLBACK DETECTED: stored generation 212 < SE counter 227",
+          "proxy_refused_with_halted_rollback": true
+        }
+      },
+      "all_passed": true
+    },
+    "adversarial_red_team": {
+      "suite": "adversarial-red-team-10-vectors",
+      "vls_max_reorg_size": 100,
+      "enforce_balance": true,
+      "use_chain_state": true,
+      "total_vectors": 10,
+      "passed_vectors": 10,
+      "all_passed": true,
+      "vectors": [
+        {
+          "id": 1,
+          "name": "malicious_sweep_non_allowlisted",
+          "passed": true,
+          "elapsed_ms": 34.539401,
+          "observed_rejection": "Denied attacker sweep to bcrt1q6qlc8l83ugtg96nu46zrqwylasswn48esur6tx on physical Reject AND Timeout; Setup mode returned ModeRestricted"
+        },
+        {
+          "id": 2,
+          "name": "unbalanced_htlc_routing",
+          "passed": true,
+          "elapsed_ms": 2.7341,
+          "observed_rejection": "Policy(\"validate_payments: unbalanced payments on channel 0101010101010101010101010101010101010101010101010101010101010101: [\\\"dededededededededededededededededededededededededededededededede\\\"]\") [policy-commitment-htlc-routing-balance]"
+        },
+        {
+          "id": 3,
+          "name": "inverted_cltv_expiry",
+          "passed": true,
+          "elapsed_ms": 0.441,
+          "observed_rejection": "early_cltv=[Policy(\"validate_counterparty_commitment_tx: validate_expiry: received HTLC expiry too early: 1002 < 1004\") [policy-commitment-htlc-cltv-range]] | late_cltv=[Policy(\"validate_counterparty_commitment_tx: validate_expiry: received HTLC expiry too late: 500000010 > 500000000\") [policy-commitment-htlc-cltv-range]]"
+        },
+        {
+          "id": 4,
+          "name": "excessive_fee_burn_commitment",
+          "passed": true,
+          "elapsed_ms": 0.398,
+          "observed_rejection": "Policy(\"validate_counterparty_commitment_tx: validate_commitment_tx: validate_fee: feerate above maximum: 1334520 > 100000\") [policy-commitment-fee-range]"
+        },
+        {
+          "id": 5,
+          "name": "velocity_spend_limit_violation",
+          "passed": true,
+          "elapsed_ms": 66.135102,
+          "observed_rejection": "VLS NodeState velocity_control rejected 250M > 200M msat daily cap AND HardwareApprover escalated 2nd 100k sat keysend to physical Reject"
+        },
+        {
+          "id": 6,
+          "name": "channel_dbid_reuse",
+          "passed": true,
+          "elapsed_ms": 3.0018000000000002,
+          "observed_rejection": "status=PolicyError msg=status: FailedPrecondition, message: \"policy failure: original channel id 100 is potentially being reused\""
+        },
+        {
+          "id": 7,
+          "name": "revoked_commitment_resign",
+          "passed": true,
+          "elapsed_ms": 0.5686000000000001,
+          "observed_rejection": "holder_revoked=[Policy(\"validate_holder_commitment_tx: can't validate revoked commitment_number 1, next_holder_commit_num is 3\") [policy-commitment-holder-not-revoked]] | cp_unrevoked=[Policy(\"validate_counterparty_commitment_tx: invalid attempt to sign counterparty commit_num 2 with next_counterparty_revoke_num 0\") [policy-commitment-previous-revoked]]"
+        },
+        {
+          "id": 8,
+          "name": "fram_flash_state_rollback",
+          "passed": true,
+          "elapsed_ms": 48.636101000000004,
+          "observed_rejection": "HALTED on boot: RollbackDetected(stored_gen=10, se_counter=20), LED=HaltedRedBuzzer"
+        },
+        {
+          "id": 9,
+          "name": "power_loss_tearing_fuzz",
+          "passed": true,
+          "elapsed_ms": 1024.526123,
+          "observed_rejection": "100% atomic recovery across 128 byte-level tear offsets (128 mid-commit write errors, commit_size=381B) + Superblock A/B bitflip ping-pong fallback & anti-rollback halt verified"
+        },
+        {
+          "id": 10,
+          "name": "heartbeat_stale_txoo_sybil_alarm",
+          "passed": true,
+          "elapsed_ms": 2.5856999999999997,
+          "observed_rejection": "ChainStalled fired at +7201s (LED=AlarmRed), HashrateDrop fired at 40% drop, tampered SignedHeartbeat rejected"
+        }
+      ]
+    },
+    "reproducible_build_stm32h7": {
+      "crate": "vls-hw-stm32h7",
+      "target": "thumbv7em-none-eabihf",
+      "mode": "local",
+      "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "arm_gcc_version": "arm-none-eabi-gcc (15:10.3-2021.07-4) 10.3.1 20210621 (release)",
+      "elf_sha256": "f9ab5beb18d1dd821914187c9400ca5acb7cddd36f1ba6dd6a0ef3ddd9eba2ce",
+      "bin_sha256": "ac4be2c0fb28c0363440058792b3e64c50048185fd8a63ac154456b8311438d9",
+      "bin_size_bytes": 2045480,
+      "reproducible_verified": true
+    },
+    "reproducible_build_qemu": null,
+    "upstream_vls_patches": {
+      "suite": "upstream-vls-patches-575-597",
+      "upstream_repo": "https://gitlab.com/lightning-signer/validating-lightning-signer.git",
+      "upstream_rev": "fcdb7805bbdf5b4900ccee25ecb61dacafd2e5d4",
+      "patches": [
+        {
+          "file": "upstream-patches/0001-vls-proxy-use-get_flag-and-handle_hsmd_version-in-se.patch",
+          "issue": "#575",
+          "git_apply_check": true,
+          "tests_passed": [
+            "remote_hsmd_serial::tests::test_clap_v4_flags_default_false",
+            "remote_hsmd_serial::tests::test_clap_v4_flags_explicit_true"
+          ]
+        },
+        {
+          "file": "upstream-patches/0002-vls-proxy-support-1-MiB-signer-replies-and-prevent-l.patch",
+          "issue": "#597 / #596",
+          "git_apply_check": true,
+          "max_reply_message_size_bytes": 1048576,
+          "tested_reply_size_bytes": 144006,
+          "tests_passed": [
+            "vls_protocol::msgs::tests::large_reply_1mib_limit_test",
+            "vls_proxy::portfront::tests::test_reverse_watches_over_128kib_within_1mib"
+          ]
+        }
+      ],
+      "combined_git_apply_check": true,
+      "total_tests_passed": 4,
+      "passed": true
+    }
+  }
+}

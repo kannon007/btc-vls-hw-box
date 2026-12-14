@@ -1,0 +1,112 @@
+{
+  "suite": "qemu-cortex-m7-mps2-an500",
+  "target": "thumbv7em-none-eabihf",
+  "machine": "mps2-an500",
+  "cpu": "cortex-m7",
+  "wall_elapsed_ms": 4690,
+  "vls_hw_qemu_size": {
+    "text_bytes": 2093080,
+    "data_bytes": 4,
+    "bss_bytes": 3145784,
+    "dec_bytes": 5238868,
+    "flash_bytes": 2093084,
+    "static_ram_bytes": 3145788
+  },
+  "vls_hw_qemu_daemon_size": {
+    "text_bytes": 2082136,
+    "data_bytes": 4,
+    "bss_bytes": 3014712,
+    "dec_bytes": 5096852,
+    "flash_bytes": 2082140,
+    "static_ram_bytes": 3014716
+  },
+  "vls_hw_stm32h7_size": {
+    "text_bytes": 2045476,
+    "data_bytes": 4,
+    "bss_bytes": 770992,
+    "dec_bytes": 2816472,
+    "flash_bytes": 2045480,
+    "static_ram_bytes": 770996
+  },
+  "selftest_metrics": {
+    "target": "thumbv7em-none-eabihf",
+    "machine": "mps2-an500",
+    "max_reorg_size": 100,
+    "boot_us": 218156,
+    "hsmd_init_us": 3869,
+    "ecdsa_heartbeat_sign_us": {
+      "min": 1294,
+      "avg": 2802,
+      "max": 15638
+    },
+    "commit_sign_avg_us": 17534,
+    "noise_xk_cobs_us": 54185,
+    "heap_capacity_bytes": 786432,
+    "heap_peak_bytes": 633272,
+    "alloc_failures": 0,
+    "channels_10": {
+      "heap_cur": 44617,
+      "heap_peak": 58317,
+      "fram_used": 18398,
+      "nor_cold": 0,
+      "compactions": 0
+    },
+    "channels_50": {
+      "heap_cur": 198682,
+      "heap_peak": 323048,
+      "fram_used": 19715,
+      "nor_cold": 25223,
+      "compactions": 2
+    },
+    "channels_100": {
+      "heap_cur": 390366,
+      "heap_peak": 633272,
+      "fram_used": 73256,
+      "nor_cold": 49475,
+      "compactions": 7
+    },
+    "anti_rollback_rejected": true,
+    "tearing_cuts_passed": 5,
+    "total_us": 3355634
+  },
+  "uart_daemon_noise_xk_handshake": {
+    "executed": true,
+    "passed": true,
+    "ping_output": "[2026-12-13T08:42:54Z INFO  vls_hw_proxy::transport_client] Connected to Hardware Box over Noise XK COBS-CRC32 TCP 127.0.0.1:17709 (SAS=892876)\nPING_OK target=TcpCobs(\"127.0.0.1:17709\") sas=892876 rtt_us=139039"
+  },
+  "parsed_telemetry": {
+    "MAX_REORG_SIZE": 100,
+    "heap_cur_B": 390366,
+    "peak_B": 7740,
+    "min_us": 1294,
+    "avg_us": 2802,
+    "max_us": 15638,
+    "fram_B": 73256,
+    "compactions": 7,
+    "gen": 113,
+    "se": 113,
+    "heap_peak_B": 633272,
+    "stored_gen": 113,
+    "se_counter": 114,
+    "alarms_rendered": 1
+  },
+  "uart0_lines": [
+    "================================================================",
+    " BTC VLS HARDWARE BOX - CORTEX-M7 BARE-METAL QEMU SELFTEST",
+    " Target: thumbv7em-none-eabihf | Machine: mps2-an500 (25 MHz)",
+    "================================================================",
+    "[PASS] Invariant: MAX_REORG_SIZE=100 (no tracker_size_workaround, no timeless_workaround)",
+    "[PASS] Booted real VLS SignerEngine in 218156 us (heap_cur=6455B peak=7740B)",
+    "[PASS] Real VLS HsmdInit completed in 3869 us",
+    "[PASS] Real ECDSA VLS Heartbeat Sign+Verify x10: min=1294us avg=2802us max=15638us",
+    "[BENCH]  10 channels: heap_cur= 44617B heap_peak= 58317B/786432B fram=18398B nor_cold=     0B compactions=0 gen=23 se=23",
+    "[BENCH]  50 channels: heap_cur=198682B heap_peak=323048B/786432B fram=19715B nor_cold= 25223B compactions=2 gen=63 se=63",
+    "[BENCH] 100 channels: heap_cur=390366B heap_peak=633272B/786432B fram=73256B nor_cold= 49475B compactions=7 gen=113 se=113",
+    "[PASS] Anti-Rollback Attack REJECTED & HALTED: stored_gen=113 < se_counter=114 (alarms_rendered=1)",
+    "[PASS] Power-Loss Byte-Tearing Recovery passed across 5/5 mid-commit cuts",
+    "[PASS] Noise_XK_25519_ChaChaPoly_BLAKE2s + COBS-CRC32 handshake+AEAD in 54185 us",
+    "QEMU_SELFTEST_JSON:{\"target\":\"thumbv7em-none-eabihf\",\"machine\":\"mps2-an500\",\"max_reorg_size\":100,\"boot_us\":218156,\"hsmd_init_us\":3869,\"ecdsa_heartbeat_sign_us\":{\"min\":1294,\"avg\":2802,\"max\":15638},\"commit_sign_avg_us\":17534,\"noise_xk_cobs_us\":54185,\"heap_capacity_bytes\":786432,\"heap_peak_bytes\":633272,\"alloc_failures\":0,\"channels_10\":{\"heap_cur\":44617,\"heap_peak\":58317,\"fram_used\":18398,\"nor_cold\":0,\"compactions\":0},\"channels_50\":{\"heap_cur\":198682,\"heap_peak\":323048,\"fram_used\":19715,\"nor_cold\":25223,\"compactions\":2},\"channels_100\":{\"heap_cur\":390366,\"heap_peak\":633272,\"fram_used\":73256,\"nor_cold\":49475,\"compactions\":7},\"anti_rollback_rejected\":true,\"tearing_cuts_passed\":5,\"total_us\":3355634}",
+    "=== ALL CORTEX-M7 QEMU SELFTESTS PASSED (3355634 us) ==="
+  ],
+  "passed": true
+}

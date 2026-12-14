@@ -1,0 +1,57 @@
+[workspace]
+
+[package]
+name = "vls-hw-qemu"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+description = "Bare-metal Cortex-M7 (thumbv7em-none-eabihf) QEMU MPS2-AN500 firmware running real VLS + Noise XK"
+
+[[bin]]
+name = "vls-hw-qemu"
+path = "src/main.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "vls-hw-qemu-daemon"
+path = "src/bin/daemon.rs"
+required-features = ["uart_daemon"]
+test = false
+bench = false
+
+[features]
+default = ["selftest"]
+selftest = []
+uart_daemon = []
+
+[dependencies]
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7.5"
+cortex-m-semihosting = "0.5.0"
+critical-section = "1.1.3"
+embedded-alloc = "0.6.0"
+hmac = { version = "0.12.1", default-features = false }
+log = { version = "0.4.22", default-features = false, features = ["release_max_level_off"] }
+rand_core = { version = "0.6.4", default-features = false }
+sha2 = { version = "0.10.8", default-features = false }
+tracing = { version = "0.1.40", default-features = false, features = ["release_max_level_off"] }
+
+# Real upstream VLS hardware box core & Noise XK transport (100% no_std + alloc)
+# Zero forbidden workarounds (no secp-lowmemory, no tracker_size_workaround, no timeless_workaround).
+vls-hw-core = { path = "../vls-hw-core", default-features = false }
+vls-hw-transport = { path = "../vls-hw-transport", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+debug = 0
+overflow-checks = false
+panic = "abort"
+
+[profile.release.package.secp256k1-sys]
+opt-level = 3
+
+[profile.release.package.secp256k1]
+opt-level = 3

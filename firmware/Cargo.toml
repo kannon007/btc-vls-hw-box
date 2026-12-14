@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = [
+    "vls-hw-core",
+    "vls-hw-transport",
+]
+exclude = [
+    "vls-hw-stm32h7",
+    "vls-hw-qemu",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["BTC VLS Hardware Box Contributors"]
+rust-version = "1.85.0"
+
+[workspace.dependencies]
+# Real upstream Validating Lightning Signer (v0.15.0-rc.1 / main pinned commit).
+# Strictly FORBIDDEN in this project:
+#   - secp-lowmemory
+#   - tracker_size_workaround (must retain full MAX_REORG_SIZE = 100)
+#   - timeless_workaround (must use monotonic VBAT RTC + chain-tip floor)
+vls-core = { git = "https://gitlab.com/lightning-signer/validating-lightning-signer.git", rev = "fcdb7805bbdf5b4900ccee25ecb61dacafd2e5d4", default-features = false, features = ["no-std"] }
+vls-protocol = { git = "https://gitlab.com/lightning-signer/validating-lightning-signer.git", rev = "fcdb7805bbdf5b4900ccee25ecb61dacafd2e5d4", default-features = false, features = ["no-std"] }
+vls-protocol-signer = { git = "https://gitlab.com/lightning-signer/validating-lightning-signer.git", rev = "fcdb7805bbdf5b4900ccee25ecb61dacafd2e5d4", default-features = false, features = ["no-std"] }
+vls-persist = { git = "https://gitlab.com/lightning-signer/validating-lightning-signer.git", rev = "fcdb7805bbdf5b4900ccee25ecb61dacafd2e5d4", default-features = false, features = ["no-std"] }
+txoo = { version = "0.10.0", default-features = false, features = ["no-std"] }
+bitcoin = { version = "0.32.0", default-features = false }
+
+# Pure-Rust no_std serialization, integrity, and cryptography
+postcard = { version = "1.1.1", default-features = false, features = ["alloc"] }
+serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
+crc32fast = { version = "1.4.2", default-features = false }
+chacha20poly1305 = { version = "0.10.1", default-features = false, features = ["alloc"] }
+x25519-dalek = { version = "2.0.1", default-features = false, features = ["static_secrets"] }
+blake2 = { version = "0.10.6", default-features = false }
+sha2 = { version = "0.10.8", default-features = false }
+hmac = { version = "0.12.1", default-features = false }
+zeroize = { version = "1.8.1", default-features = false, features = ["derive"] }
+subtle = { version = "2.6.1", default-features = false }
+hex = { version = "0.4.3", default-features = false, features = ["alloc"] }
+log = { version = "0.4.22", default-features = false }
+rand_core = { version = "0.6.4", default-features = false }

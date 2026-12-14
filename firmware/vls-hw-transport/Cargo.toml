@@ -1,0 +1,33 @@
+[package]
+name = "vls-hw-transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "no_std Noise XK mutually authenticated transport and bounded VLS wire framing (TCP + COBS-CRC32 serial)"
+
+[features]
+default = ["std"]
+std = [
+    "vls-protocol/std",
+    "crc32fast/std",
+    "serde/std",
+    "blake2/std",
+]
+
+[dependencies]
+vls-protocol = { workspace = true }
+chacha20poly1305 = { workspace = true }
+x25519-dalek = { workspace = true }
+blake2 = { workspace = true }
+crc32fast = { workspace = true }
+zeroize = { workspace = true }
+subtle = { workspace = true }
+serde = { workspace = true }
+log = { workspace = true }
+rand_core = { workspace = true }
+
+[dev-dependencies]
+snow = "0.9"
+rand_chacha = "0.3"

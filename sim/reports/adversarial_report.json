@@ -1,0 +1,81 @@
+{
+  "suite": "adversarial-red-team-10-vectors",
+  "vls_max_reorg_size": 100,
+  "enforce_balance": true,
+  "use_chain_state": true,
+  "total_vectors": 10,
+  "passed_vectors": 10,
+  "all_passed": true,
+  "vectors": [
+    {
+      "id": 1,
+      "name": "malicious_sweep_non_allowlisted",
+      "passed": true,
+      "elapsed_ms": 34.539401,
+      "observed_rejection": "Denied attacker sweep to bcrt1q6qlc8l83ugtg96nu46zrqwylasswn48esur6tx on physical Reject AND Timeout; Setup mode returned ModeRestricted"
+    },
+    {
+      "id": 2,
+      "name": "unbalanced_htlc_routing",
+      "passed": true,
+      "elapsed_ms": 2.7341,
+      "observed_rejection": "Policy(\"validate_payments: unbalanced payments on channel 0101010101010101010101010101010101010101010101010101010101010101: [\\\"dededededededededededededededededededededededededededededededede\\\"]\") [policy-commitment-htlc-routing-balance]"
+    },
+    {
+      "id": 3,
+      "name": "inverted_cltv_expiry",
+      "passed": true,
+      "elapsed_ms": 0.441,
+      "observed_rejection": "early_cltv=[Policy(\"validate_counterparty_commitment_tx: validate_expiry: received HTLC expiry too early: 1002 < 1004\") [policy-commitment-htlc-cltv-range]] | late_cltv=[Policy(\"validate_counterparty_commitment_tx: validate_expiry: received HTLC expiry too late: 500000010 > 500000000\") [policy-commitment-htlc-cltv-range]]"
+    },
+    {
+      "id": 4,
+      "name": "excessive_fee_burn_commitment",
+      "passed": true,
+      "elapsed_ms": 0.398,
+      "observed_rejection": "Policy(\"validate_counterparty_commitment_tx: validate_commitment_tx: validate_fee: feerate above maximum: 1334520 > 100000\") [policy-commitment-fee-range]"
+    },
+    {
+      "id": 5,
+      "name": "velocity_spend_limit_violation",
+      "passed": true,
+      "elapsed_ms": 66.135102,
+      "observed_rejection": "VLS NodeState velocity_control rejected 250M > 200M msat daily cap AND HardwareApprover escalated 2nd 100k sat keysend to physical Reject"
+    },
+    {
+      "id": 6,
+      "name": "channel_dbid_reuse",
+      "passed": true,
+      "elapsed_ms": 3.0018000000000002,
+      "observed_rejection": "status=PolicyError msg=status: FailedPrecondition, message: \"policy failure: original channel id 100 is potentially being reused\""
+    },
+    {
+      "id": 7,
+      "name": "revoked_commitment_resign",
+      "passed": true,
+      "elapsed_ms": 0.5686000000000001,
+      "observed_rejection": "holder_revoked=[Policy(\"validate_holder_commitment_tx: can't validate revoked commitment_number 1, next_holder_commit_num is 3\") [policy-commitment-holder-not-revoked]] | cp_unrevoked=[Policy(\"validate_counterparty_commitment_tx: invalid attempt to sign counterparty commit_num 2 with next_counterparty_revoke_num 0\") [policy-commitment-previous-revoked]]"
+    },
+    {
+      "id": 8,
+      "name": "fram_flash_state_rollback",
+      "passed": true,
+      "elapsed_ms": 48.636101000000004,
+      "observed_rejection": "HALTED on boot: RollbackDetected(stored_gen=10, se_counter=20), LED=HaltedRedBuzzer"
+    },
+    {
+      "id": 9,
+      "name": "power_loss_tearing_fuzz",
+      "passed": true,
+      "elapsed_ms": 1024.526123,
+      "observed_rejection": "100% atomic recovery across 128 byte-level tear offsets (128 mid-commit write errors, commit_size=381B) + Superblock A/B bitflip ping-pong fallback & anti-rollback halt verified"
+    },
+    {
+      "id": 10,
+      "name": "heartbeat_stale_txoo_sybil_alarm",
+      "passed": true,
+      "elapsed_ms": 2.5856999999999997,
+      "observed_rejection": "ChainStalled fired at +7201s (LED=AlarmRed), HashrateDrop fired at 40% drop, tampered SignedHeartbeat rejected"
+    }
+  ]
+}

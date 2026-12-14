@@ -1,0 +1,68 @@
+{
+  "suite": "regtest-cln-v25.02.2-e2e",
+  "bitcoind_version": "Bitcoin Core version v28.1.0",
+  "cln_version": "v25.02.2",
+  "steps": {
+    "bitcoind_regtest_boot": {
+      "passed": true,
+      "initial_height": 101
+    },
+    "noise_xk_tcp_and_serial_pty": {
+      "passed": true,
+      "tcp_ping": "PING_OK target=Tcp(\"127.0.0.1:17701\") sas=421145 rtt_us=2324",
+      "serial_pty_ping": "PING_OK target=Serial(\"/tmp/vls-cln-e2e-6qyejq5k/vls_box.pty\") sas=659608 rtt_us=513",
+      "noise_sas_code": "686186",
+      "policy_enforce_balance": true,
+      "recovery_dry_run_ready": true
+    },
+    "cln_vls_hw_boot": {
+      "passed": true,
+      "node_a_id": "02c0c171d21db07e402c123e72ecb9fb01ef764a1efe153fcf785a8885962d9bc1",
+      "node_b_id": "02aadd6798050205848fb24c1ebcdc8c4769117b20625b6796abf152116a4fd908",
+      "hw_chain_height": 101,
+      "hw_generation": 104
+    },
+    "cln_live_payments": {
+      "passed": true,
+      "payments_b_to_a_hw_signed_invoices": 10,
+      "preapprove_invoice_rpc_verified": true,
+      "enforce_balance": true,
+      "p50_payment_ms": 2170.43,
+      "max_payment_ms": 3963.25,
+      "hw_requests_served": 672,
+      "hw_generation": 199,
+      "hw_fram_used_bytes": 55965,
+      "note_cln_outbound_enforce_balance": "CLN hsmd wire v6 lacks htlc_fulfilled(preimage); outbound CLN pays require LDK or CLN preimage hook when VLS enforce_balance=true."
+    },
+    "cln_mutual_close": {
+      "passed": true,
+      "channel_id": "ba8b5593c0f0f4b986b53fe6407c6067b2c24e2cf51e82df7484f09b5ce2e606",
+      "close_txid": "3a3598d90be0d4d14b2149c46b1539fe520723ab145adb6da97484b587408f1f",
+      "physical_confirm_onchain_sweep_txid": "254cf4c9cc5375cd2e3c2fa1a02170dcf859a46c4e49ecc5e897ae979c63be96",
+      "physical_confirm_onchain_sweep_confirmations": 2
+    },
+    "cln_unilateral_force_close_and_sweep": {
+      "passed": true,
+      "channel_id": "6b5313931eb07ad8b4c8522d98c705fffb8e7778b710d683eef79c7526a09d11",
+      "close_type": "unilateral",
+      "close_txid": "4f0a25c3dc9ca6d03a7ceb854acf667cf90bf2f676e01e56b8f7048e5ed82663",
+      "force_close_confirmations": 3,
+      "physical_confirm_sweep_verified": true,
+      "final_chain_height": 130,
+      "final_hw_generation": 227,
+      "final_hw_se_counter": 227,
+      "final_hw_fram_used_bytes": 49141,
+      "heartbeat_verified": true,
+      "note_cln_v25_delayed_sweep_feerate": "CLN v25.02.2 onchaind computes 134 sat / 592 WU = 226 sat/kw < 253 sat/kw on regtest +300-block P2TR delayed sweeps; strict VLS policy-sweep-fee-range enforces >= 253 sat/kw."
+    },
+    "live_file_backed_fram_rollback_halt": {
+      "passed": true,
+      "snapshot_generation": 212,
+      "se_counter_at_attack": 227,
+      "halted": true,
+      "halt_reason": "ROLLBACK DETECTED: stored generation 212 < SE counter 227",
+      "proxy_refused_with_halted_rollback": true
+    }
+  },
+  "all_passed": true
+}

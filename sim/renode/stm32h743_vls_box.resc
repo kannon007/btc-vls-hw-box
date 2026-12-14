@@ -1,0 +1,37 @@
+:name: BTC VLS Hardware Box (STM32H743VIT6)
+:description: Renode emulation script for STM32H743VIT6 bare-metal VLS firmware with UART3 socket bridge and virtual physical buttons.
+
+using sysbus
+$name?="vls-hw-box-stm32h743"
+mach create $name
+
+machine LoadPlatformDescription @sim/renode/stm32h743_vls_box.repl
+
+// Firmware ELF path (override via: $elf=@path/to/elf)
+$elf?=@firmware/vls-hw-stm32h7/target/thumbv7em-none-eabihf/release/vls-hw-stm32h7
+
+// Expose internal bench / VLS serial UART (USART3: PD8 TX / PD9 RX) on TCP port 4321
+// so vls-hw-proxy can connect directly to the simulated STM32H743.
+emulation CreateServerSocketTerminal 4321 "vls_uart3" false
+connector Connect sysbus.usart3 vls_uart3
+
+// Also log USART3 output to Renode analyzer for headless CI inspection
+logLevel 1 sysbus.usart3
+
+// Default physical mode switch to ENFORCING (both active-low pins released = high)
+sysbus.gpioPortE.sw_mode_setup Release
+sysbus.gpioPortE.sw_mode_recovery Release
+
+macro reset
+"""
+    sysbus LoadELF $elf
+    cpu VectorTableOffset `sysbus GetSymbolAddress "__vector_table"`
+"""
+
+runMacro $reset
+
+echo "=== BTC VLS Hardware Box (STM32H743VIT6) loaded in Renode ==="
+echo "  ELF:   $elf"
+echo "  UART3: tcp://127.0.0.1:4321 (connect with vls-hw-proxy --tcp-cobs 127.0.0.1:4321)"
+echo "  Buttons: sysbus.gpioPortD.btn_confirm PressAndRelease | btn_reject PressAndRelease"
+echo "  Mode:    sysbus.gpioPortE.sw_mode_recovery Press (RECOVERY) | Release (ENFORCING)"

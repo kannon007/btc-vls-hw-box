@@ -1,0 +1,156 @@
+{
+  "board_nominal_mm": {
+    "width": 85.0,
+    "height": 65.0,
+    "thickness": 1.6,
+    "corner_radius": 2.0
+  },
+  "board_worst_case_positive_mm": {
+    "width": 85.1,
+    "height": 65.1,
+    "thickness": 1.72,
+    "outline_tolerance_plus": 0.1,
+    "thickness_tolerance_max": 1.72
+  },
+  "coordinate_system": "KiCad top-left origin (X right 0..85mm, Y down 0..65mm); OpenSCAD maps Y_cad = BOARD_H - Y_kicad",
+  "mounting_holes": [
+    {
+      "ref": "H1",
+      "x": 4.0,
+      "y": 4.0,
+      "y_cad": 61.0,
+      "drill_mm": 3.2
+    },
+    {
+      "ref": "H2",
+      "x": 81.0,
+      "y": 4.0,
+      "y_cad": 61.0,
+      "drill_mm": 3.2
+    },
+    {
+      "ref": "H3",
+      "x": 4.0,
+      "y": 61.0,
+      "y_cad": 4.0,
+      "drill_mm": 3.2
+    },
+    {
+      "ref": "H4",
+      "x": 81.0,
+      "y": 61.0,
+      "y_cad": 4.0,
+      "drill_mm": 3.2
+    }
+  ],
+  "connectors": {
+    "DC_6_36V_J1": {
+      "ref": "J1",
+      "edge": "right",
+      "x": 81.0,
+      "y": 13.5,
+      "y_cad": 51.5,
+      "width": 9.0,
+      "height_above_pcb": 7.4
+    },
+    "ETH_RJ45_J3": {
+      "ref": "J3",
+      "edge": "right",
+      "x": 74.3,
+      "y": 28.5,
+      "y_cad": 36.5,
+      "width": 16.0,
+      "height_above_pcb": 13.5
+    },
+    "USB_C_J2": {
+      "ref": "J2",
+      "edge": "right",
+      "x": 81.65,
+      "y": 51.0,
+      "y_cad": 14.0,
+      "width": 9.0,
+      "height_above_pcb": 3.3
+    },
+    "MODE_SW_SW5": {
+      "ref": "SW5",
+      "edge": "left",
+      "x": 3.5,
+      "y": 31.0,
+      "y_cad": 34.0,
+      "width": 12.6,
+      "height_above_pcb": 4.8
+    }
+  },
+  "buttons": [
+    {
+      "ref": "SW1",
+      "label": "BTN_CONFIRM",
+      "x": 14.0,
+      "y": 58.0,
+      "y_cad": 7.0,
+      "switch_height_mm": 1.5
+    },
+    {
+      "ref": "SW2",
+      "label": "BTN_REJECT",
+      "x": 26.0,
+      "y": 58.0,
+      "y_cad": 7.0,
+      "switch_height_mm": 1.5
+    },
+    {
+      "ref": "SW3",
+      "label": "BTN_UP",
+      "x": 38.0,
+      "y": 58.0,
+      "y_cad": 7.0,
+      "switch_height_mm": 1.5
+    },
+    {
+      "ref": "SW4",
+      "label": "BTN_DOWN",
+      "x": 50.0,
+      "y": 58.0,
+      "y_cad": 7.0,
+      "switch_height_mm": 1.5
+    }
+  ],
+  "indicators": {
+    "STATUS_LED_D9": {
+      "ref": "D9",
+      "x": 8.2,
+      "y": 5.2,
+      "y_cad": 59.8
+    },
+    "BUZZER_BZ1": {
+      "ref": "BZ1",
+      "x": 16.5,
+      "y": 5.5,
+      "y_cad": 59.5
+    },
+    "FPC_LCD_J4": {
+      "ref": "J4",
+      "x": 29.5,
+      "y": 47.0,
+      "y_cad": 18.0
+    }
+  },
+  "display_module_lid_mount": {
+    "model": "2.0in ST7789 240x320 IPS TFT (Landscape orientation in lid)",
+    "center_x": 36.0,
+    "center_y_kicad": 30.5,
+    "center_y_cad": 34.5,
+    "active_area_w": 40.8,
+    "active_area_h": 30.6,
+    "module_outline_w": 51.0,
+    "module_outline_h": 35.8
+  },
+  "bom_summary_usd": {
+    "pcba_standard_eth_sku_usd": 31.54,
+    "pcba_pro_dual_isolated_sku_usd": 38.39,
+    "off_pcb_display_and_battery_usd": 4.15,
+    "total_elec_standard_sku_usd": 35.69,
+    "total_elec_pro_sku_usd": 42.54,
+    "smd_placements": 153
+  }
+}

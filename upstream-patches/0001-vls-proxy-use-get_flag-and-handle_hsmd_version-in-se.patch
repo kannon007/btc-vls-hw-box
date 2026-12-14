@@ -1,0 +1,76 @@
+From 2f65b61b7a2bc13b0c09cad395b222a0e6a4832d Mon Sep 17 00:00:00 2001
+From: BTC VLS Hardware Box Contributors <dev@btc-vls-hw-box.local>
+Date: Sun, 13 Dec 2026 13:57:34 +0800
+Subject: [PATCH 1/2] vls-proxy: use get_flag and handle_hsmd_version in
+ serial_main (fixes #575)
+
+Since the clap v4 migration, ArgAction::SetTrue flags always exist in
+ArgMatches with a default value of false. Using contains_id("version")
+and contains_id("test") unconditionally evaluated to true, causing
+remote_hsmd_serial to immediately print VLS_CLN_VERSION and exit (or
+enter --test mode) instead of running SignerLoop.
+
+Switch --version handling to util::handle_hsmd_version(&matches) (matching
+socket_main.rs) and switch --test to matches.get_flag("test"), with unit
+tests covering default and explicit flag parsing.
+---
+ vls-proxy/src/serial_main.rs | 33 +++++++++++++++++++++++++++------
+ 1 file changed, 27 insertions(+), 6 deletions(-)
+
+diff --git a/vls-proxy/src/serial_main.rs b/vls-proxy/src/serial_main.rs
+index 297af21..3bc4488 100644
+--- a/vls-proxy/src/serial_main.rs
++++ b/vls-proxy/src/serial_main.rs
+@@ -76,17 +76,13 @@ pub fn main() -> anyhow::Result<()> {
+         println!("remote_hsmd_serial git_desc={}", GIT_DESC);
+         return Ok(());
+     }
+-    if matches.contains_id("version") {
+-        // Pretend to be the right version, given to us by an env var
+-        let version =
+-            env::var("VLS_CLN_VERSION").expect("set VLS_CLN_VERSION to match c-lightning");
+-        println!("{}", version);
++    if util::handle_hsmd_version(&matches) {
+         return Ok(());
+     }
+ 
+     let serial_port = env::var("VLS_SERIAL_PORT").unwrap_or("/dev/ttyACM1".to_string());
+ 
+-    if matches.contains_id("test") {
++    if matches.get_flag("test") {
+         run_test(serial_port)?;
+     } else {
+         let (shutdown_trigger, shutdown_signal) = triggered::trigger();
+@@ -138,4 +134,29 @@ mod tests {
+     fn test_make_clap_app() {
+         make_clap_app();
+     }
++
++    #[test]
++    fn test_clap_v4_flags_default_false() {
++        // Regression test for GitLab issue #575:
++        // In clap v4, ArgAction::SetTrue args are always present in ArgMatches with
++        // default value `false`, so contains_id() always returned true.
++        let matches = make_clap_app().try_get_matches_from(["remote_hsmd_serial"]).unwrap();
++        assert!(!matches.get_flag("version"));
++        assert!(!matches.get_flag("test"));
++        assert!(!matches.get_flag("git-desc"));
++        assert!(!util::handle_hsmd_version(&matches));
++    }
++
++    #[test]
++    fn test_clap_v4_flags_explicit_true() {
++        let matches =
++            make_clap_app().try_get_matches_from(["remote_hsmd_serial", "--version"]).unwrap();
++        assert!(matches.get_flag("version"));
++        assert!(!matches.get_flag("test"));
++
++        let matches =
++            make_clap_app().try_get_matches_from(["remote_hsmd_serial", "--test"]).unwrap();
++        assert!(!matches.get_flag("version"));
++        assert!(matches.get_flag("test"));
++    }
+ }
+-- 
+2.34.1
+

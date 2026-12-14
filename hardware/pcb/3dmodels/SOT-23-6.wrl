@@ -1,0 +1,36 @@
+#VRML V2.0 utf8
+# BTC VLS Hardware Box Rev 1.0 procedural 3D model
+
+Transform {
+  translation 0.00000 -0.00000 0.25394
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.080 0.080 0.090 specularColor 0.250 0.250 0.270 shininess 0.35 ambientIntensity 0.25 transparency 0.00 } } geometry Box { size 1.14173 0.59055 0.41339 } } ]
+}
+Transform {
+  translation -0.37402 -0.13780 0.46063
+  rotation 1 0 0 1.5707963
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.720 0.720 0.700 specularColor 0.100 0.100 0.100 shininess 0.10 ambientIntensity 0.35 transparency 0.00 } } geometry Cylinder { radius 0.07087 height 0.01575 } } ]
+}
+Transform {
+  translation -0.37402 -0.45276 0.03937
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.17323 0.21654 0.07874 } } ]
+}
+Transform {
+  translation 0.00000 -0.45276 0.03937
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.17323 0.21654 0.07874 } } ]
+}
+Transform {
+  translation 0.37402 -0.45276 0.03937
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.17323 0.21654 0.07874 } } ]
+}
+Transform {
+  translation 0.37402 0.45276 0.03937
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.17323 0.21654 0.07874 } } ]
+}
+Transform {
+  translation 0.00000 0.45276 0.03937
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.17323 0.21654 0.07874 } } ]
+}
+Transform {
+  translation -0.37402 0.45276 0.03937
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.760 0.780 0.800 specularColor 0.850 0.870 0.900 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 0.17323 0.21654 0.07874 } } ]
+}

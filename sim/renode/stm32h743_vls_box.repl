@@ -1,0 +1,78 @@
+// Renode Platform Description (.repl) for BTC VLS Hardware Box (Rev 1.0)
+// Target MCU: STM32H743VIT6 (LQFP-100, Cortex-M7 @ 480 MHz, 2 MiB Flash, 1 MiB SRAM)
+// Pinout matches canonical hardware/PINOUT_AND_POWER.md and firmware/vls-hw-stm32h7/src/board.rs
+
+using "platforms/cpus/stm32h743.repl"
+
+// -----------------------------------------------------------------------------
+// External Non-Volatile Storage & Hardware Anti-Rollback Peripherals
+// -----------------------------------------------------------------------------
+
+// Internal 4 KiB VBAT Backup SRAM (0x3880_0000..0x3880_0FFF, BKPSRAM) is mapped by
+// platforms/cpus/stm32h743.repl (sram7) and backs BackupSramAntiRollback (firmware/vls-hw-stm32h7/memory.x).
+
+// FM25V10-GTR 1Mbit (128 KiB) SPI FRAM on SPI1 (PB3/PB4/PB5, CS=PD6)
+// Attached directly to spi1 with non-sysbus ArrayMemory backing Ping-Pong A/B atomic commit slots.
+fram_fm25v10_mem: Memory.ArrayMemory @ none
+    size: 0x20000
+
+fram_fm25v10: SPI.GenericSpiFlash @ spi1
+    underlyingMemory: fram_fm25v10_mem
+
+// W25Q64JVSSIQ 64Mbit (8 MiB) QSPI NOR Flash on QUADSPI Bank 1
+// (PB2 CLK, PB6 NCS, PD11/PD12/PE2/PD13 IO0..IO3)
+// Modeled as memory-mapped QSPI region (0x9000_0000, STM32H7 QSPI Bank 1 window)
+qspi_w25q64: Memory.MappedMemory @ sysbus 0x90000000
+    size: 0x800000
+
+// ATECC608B-SSHDA-T Secure Element on I2C1 (PB8 SCL, PB9 SDA, 7-bit addr 0x60)
+// Provides monotonic anti-rollback counter and wrapped root key storage.
+atecc608b: Mocks.DummyI2CSlave @ i2c1 0x60
+
+// -----------------------------------------------------------------------------
+// Physical UI: 4 Tactile Buttons + 3-Position Mode Switch + LEDs/Buzzer
+// -----------------------------------------------------------------------------
+
+// Active-low tactile switches on GPIOD (PD0..PD3, unique EXTI0..3)
+btn_confirm: Miscellaneous.Button @ gpioPortD 0
+    invert: true
+    -> gpioPortD@0
+
+btn_reject: Miscellaneous.Button @ gpioPortD 1
+    invert: true
+    -> gpioPortD@1
+
+btn_up: Miscellaneous.Button @ gpioPortD 2
+    invert: true
+    -> gpioPortD@2
+
+btn_down: Miscellaneous.Button @ gpioPortD 3
+    invert: true
+    -> gpioPortD@3
+
+// 3-position SP3T fail-safe active-low mode switch on GPIOE (PE4/PE5)
+// Truth table (MODE_REC_N=PE5, MODE_SETUP_N=PE4):
+//   (1,1) = ENFORCING (default fail-safe)
+//   (1,0) = SETUP
+//   (0,1) = RECOVERY
+//   (0,0) = FAULT_HALT
+sw_mode_setup: Miscellaneous.Button @ gpioPortE 4
+    invert: true
+    -> gpioPortE@4
+
+sw_mode_recovery: Miscellaneous.Button @ gpioPortE 5
+    invert: true
+    -> gpioPortE@5
+
+// Bi-color status LED & piezo alarm on GPIOC (PC6 green, PC7 red, PC8 buzzer)
+led_green: Miscellaneous.LED @ gpioPortC 6
+gpioPortC:
+    6 -> led_green@0
+
+led_red: Miscellaneous.LED @ gpioPortC 7
+gpioPortC:
+    7 -> led_red@0
+
+buzzer_alarm: Miscellaneous.LED @ gpioPortC 8
+gpioPortC:
+    8 -> buzzer_alarm@0

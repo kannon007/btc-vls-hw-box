@@ -1,0 +1,11 @@
+{
+  "crate": "vls-hw-stm32h7",
+  "target": "thumbv7em-none-eabihf",
+  "mode": "local",
+  "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "arm_gcc_version": "arm-none-eabi-gcc (15:10.3-2021.07-4) 10.3.1 20210621 (release)",
+  "elf_sha256": "f9ab5beb18d1dd821914187c9400ca5acb7cddd36f1ba6dd6a0ef3ddd9eba2ce",
+  "bin_sha256": "ac4be2c0fb28c0363440058792b3e64c50048185fd8a63ac154456b8311438d9",
+  "bin_size_bytes": 2045480,
+  "reproducible_verified": true
+}

@@ -1,0 +1,14 @@
+# Simulation runner image for bare-metal ARM Cortex-M7 QEMU execution & ELF inspection
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    qemu-system-arm \
+    binutils-arm-none-eabi \
+    socat \
+    python3 \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace

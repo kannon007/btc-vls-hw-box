@@ -1,0 +1,51 @@
+[package]
+name = "vls-hw-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "100% no_std+alloc Validating Lightning Signer hardware box core: FRAM/NOR anti-rollback persistence, physical UI approver, watchdog, and atomic SignerEngine"
+
+[features]
+default = ["std"]
+std = [
+    "vls-core/std",
+    "vls-protocol/std",
+    "vls-protocol-signer/std",
+    "vls-persist/std",
+    "txoo/std",
+    "bitcoin/std",
+    "vls-hw-transport/std",
+    "crc32fast/std",
+    "serde/std",
+    "sha2/std",
+    "dep:hmac",
+]
+# Enable virtual in-memory HAL backends for QEMU/emulation/host testing.
+# Never required on STM32H743 production builds.
+virtual-hal = ["dep:hmac"]
+
+[dependencies]
+vls-core = { workspace = true }
+vls-protocol = { workspace = true }
+vls-protocol-signer = { workspace = true }
+vls-persist = { workspace = true }
+txoo = { workspace = true }
+bitcoin = { workspace = true }
+vls-hw-transport = { path = "../vls-hw-transport", default-features = false }
+
+postcard = { workspace = true }
+serde = { workspace = true }
+crc32fast = { workspace = true }
+chacha20poly1305 = { workspace = true }
+sha2 = { workspace = true }
+hmac = { workspace = true, optional = true }
+zeroize = { workspace = true }
+subtle = { workspace = true }
+hex = { workspace = true }
+log = { workspace = true }
+rand_core = { workspace = true }
+
+[dev-dependencies]
+rand_chacha = "0.3"

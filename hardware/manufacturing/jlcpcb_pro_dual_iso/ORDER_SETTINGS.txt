@@ -1,0 +1,43 @@
+BTC VLS Hardware Box (Rev 1.0) — JLCPCB Pro Dual-Isolated SKU Order Settings
+============================================================================
+Repository: https://github.com/kannon007/btc-vls-hw-box
+
+!!! CRITICAL GALVANIC ISOLATION SAFETY WARNING !!!
+  R36, R37, R38, and R39 (0R 1206 moat bypass jumpers) are STRICTLY EXCLUDED (DNP)
+  from BOTH bom_jlcpcb_pro_dual_iso.csv AND cpl_jlcpcb_pro_dual_iso.csv!
+  NEVER populate R36-R39 when U7 (ADuM3160) and U8 (B0505S-1WR3) are installed —
+  doing so would short-circuit the 4-layer 2500 Vrms USB galvanic isolation barrier!
+  Verify visually in JLCPCB 3D DFM viewer that the R36-R39 pads across the moat remain bare ENIG gold.
+
+1. Upload Files to JLCPCB (1-Click PCBA / 3D DFM Viewer)
+   - Gerber ZIP : ../jlcpcb_gerbers.zip
+   - BOM CSV    : ./bom_jlcpcb_pro_dual_iso.csv
+   - CPL CSV    : ./cpl_jlcpcb_pro_dual_iso.csv
+
+2. Mandatory PCB Fabrication Settings
+   - Layers                 : 4 Layers
+   - Dimensions             : 85.0 mm x 65.0 mm (rounded corners R=2.0 mm)
+   - Material               : FR-4 TG155
+   - Stackup                : JLC04161H-7628 (Impedance Controlled, 1.60 mm nominal / 1.72 mm worst-case max)
+   - Outer / Inner Copper   : 1 oz (F.Cu, B.Cu) / 0.5 oz (In1.Cu GND / GND_USB_ISO, In2.Cu +3V3)
+   - Surface Finish         : ENIG-RoHS (Immersion Gold)
+   - Solder Mask / Silk     : Green (or Matte Black) / White
+   - Confirm Production File: Yes (verify 1500 Vrms ETH magnetics keepout & >= 2.60 mm 4-layer USB moat)
+
+3. PCBA Assembly Configuration (Pro Dual-Isolated SKU: 1500 Vrms ETH + 2500 Vrms USB)
+   - Assembly Side          : Top Side ONLY (single-sided SMD + 4 THT components)
+   - Populated PCB Parts    : 153 total (149 SMD + 4 THT: J1, J3, SW5, U8)
+   - Verified LCSC Parts Cost: $38.39 USD (PCBA components, +$6.85 over Standard SKU)
+   - Populated Isolation Set: U7 (ADuM3160BRWZ SOIC-16W), U8 (B0505S-1WR3 SIP-4), C38-C42
+   - Strictly DNP (Excluded): R36, R37, R38, R39 (0R moat jumpers), J5 (internal SWD dev header)
+
+4. Off-PCB Final Assembly Items (Not in JLCPCB PCBA CSV; +$4.15 USD -> $42.54 Total Electronics)
+   - DISP1 : 2.0" 240x320 ST7789 SPI4 IPS TFT Module (GMT020-02-FPC12, $3.80) — plugs into J4 FPC ZIF
+   - CELL1 : CR1220 3V Lithium Coin Cell ($0.35) — snaps into BT1 holder for VBAT RTC backup
+
+5. Critical Assembly Warnings
+   - J4 (12-pin 0.5 mm FPC ZIF): Standard reflow profile OK; if hand-reworking, use BOTTOM HOT-PLATE ONLY
+     (never direct hot-air gun, which melts the ZIF actuator latch).
+   - J5 (2x3 2.54 mm SWD header): Leave UNPOPULATED in production units (sealed inside enclosure).
+   - Confirm 3D DFM orientation of U7 (SOIC-16W rot 180 deg, Pin 1 on isolated USB side), U8 (SIP-4 rot 180 deg),
+     U0 (LQFP-100), U6 (QFN-24 rot 270 deg), U1 (SO-8-EP rot 180 deg), and Q1 (TO-252 rot 270 deg).

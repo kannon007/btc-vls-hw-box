@@ -1,0 +1,8 @@
+[VLS-QEMU-DAEMON] Booting real VLS SignerEngine on Cortex-M7 (Regtest, Enforcing)...
+[UI] mode=Enforcing h=0 ch=0 gen=3 fram=1098/131072 last=Booted
+[VLS-QEMU-DAEMON] Ready on UART0 (COBS-CRC32 + Noise_XK_25519_ChaChaPoly_BLAKE2s)
+[VLS-QEMU-DAEMON] Waiting for Noise XK initiator handshake on UART0...
+[VLS-QEMU-DAEMON] Noise XK peer authenticated! SAS=892876
+[UI] mode=Enforcing h=0 ch=0 gen=3 fram=1098/131072 last=Ping
+[VLS-QEMU-DAEMON] req#1 seq=1 dbid=0 status=Ok latency=17027us heap_peak=7740B
+qemu-system-arm: terminating on signal 15 from pid 145133 (bash)

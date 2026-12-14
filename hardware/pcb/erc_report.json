@@ -1,0 +1,14 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-13T23:14:26+0800",
+    "kicad_version": "8.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/3416e9eb-f614-536d-89b4-a521a0289421",
+            "violations": []
+        }
+    ],
+    "source": "vls_hw_box.kicad_sch"
+}

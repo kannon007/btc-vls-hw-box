@@ -1,0 +1,29 @@
+#VRML V2.0 utf8
+# BTC VLS Hardware Box Rev 1.0 procedural 3D model
+
+Transform {
+  translation 0.00000 -0.00000 1.43701
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.100 0.480 0.200 specularColor 0.250 0.350 0.250 shininess 0.30 ambientIntensity 0.25 transparency 0.00 } } geometry Box { size 2.83465 3.38583 2.83465 } } ]
+}
+Transform {
+  translation 1.35827 -0.00000 1.43701
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.030 0.030 0.040 specularColor 0.050 0.050 0.050 shininess 0.10 ambientIntensity 0.10 transparency 0.00 } } geometry Box { size 0.17717 2.83465 2.20472 } } ]
+}
+Transform {
+  translation 0.70866 0.75000 1.57480
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.820 0.660 0.250 specularColor 0.850 0.720 0.350 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 1.25984 0.31496 0.31496 } } ]
+}
+Transform {
+  translation 0.70866 -0.75000 1.57480
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.820 0.660 0.250 specularColor 0.850 0.720 0.350 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Box { size 1.25984 0.31496 0.31496 } } ]
+}
+Transform {
+  translation 0.00000 0.75000 -0.51181
+  rotation 1 0 0 1.5707963
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.820 0.660 0.250 specularColor 0.850 0.720 0.350 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Cylinder { radius 0.17717 height 1.18110 } } ]
+}
+Transform {
+  translation 0.00000 -0.75000 -0.51181
+  rotation 1 0 0 1.5707963
+  children [ Shape { appearance Appearance { material Material { diffuseColor 0.820 0.660 0.250 specularColor 0.850 0.720 0.350 shininess 0.75 ambientIntensity 0.30 transparency 0.00 } } geometry Cylinder { radius 0.17717 height 1.18110 } } ]
+}

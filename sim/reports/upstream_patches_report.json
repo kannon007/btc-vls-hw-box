@@ -1,0 +1,30 @@
+{
+  "suite": "upstream-vls-patches-575-597",
+  "upstream_repo": "https://gitlab.com/lightning-signer/validating-lightning-signer.git",
+  "upstream_rev": "fcdb7805bbdf5b4900ccee25ecb61dacafd2e5d4",
+  "patches": [
+    {
+      "file": "upstream-patches/0001-vls-proxy-use-get_flag-and-handle_hsmd_version-in-se.patch",
+      "issue": "#575",
+      "git_apply_check": true,
+      "tests_passed": [
+        "remote_hsmd_serial::tests::test_clap_v4_flags_default_false",
+        "remote_hsmd_serial::tests::test_clap_v4_flags_explicit_true"
+      ]
+    },
+    {
+      "file": "upstream-patches/0002-vls-proxy-support-1-MiB-signer-replies-and-prevent-l.patch",
+      "issue": "#597 / #596",
+      "git_apply_check": true,
+      "max_reply_message_size_bytes": 1048576,
+      "tested_reply_size_bytes": 144006,
+      "tests_passed": [
+        "vls_protocol::msgs::tests::large_reply_1mib_limit_test",
+        "vls_proxy::portfront::tests::test_reverse_watches_over_128kib_within_1mib"
+      ]
+    }
+  ],
+  "combined_git_apply_check": true,
+  "total_tests_passed": 4,
+  "passed": true
+}
