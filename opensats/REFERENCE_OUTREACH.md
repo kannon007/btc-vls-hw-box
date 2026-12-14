@@ -64,7 +64,7 @@ Our goal is to let sovereign CLN operators move private keys and policy validati
 
 We are preparing a **$42,000 USD** OpenSats General Fund application for the **Q1 2027 (Jan 1 – Feb 28, 2027)** window covering physical Rev 1.0/1.1 prototype bring-up, a 30-day Testnet4 CLN burn-in, focused external security review, and shipping zero-cost pilot units to volunteer CLN routing operators.
 
-Would you be open to skimming our threat model (`docs/SECURITY_THREAT_MODEL.md`) and hardware renders (`hardware/renders/pcb_3d_top.png`), and—if it meets your bar—providing a brief written reference for our OpenSats application? Happy to share our 2-minute screencast of the live QEMU + adversarial rollback-halt + CLN Regtest demo if that saves you time.
+Would you be open to skimming our threat model (`docs/SECURITY_THREAT_MODEL.md`) and hardware renders (`hardware/renders/pcb_3d_top.png`), and—if it meets your bar—providing a brief written reference for our OpenSats application? Happy to share our 90-second HD technical walkthrough (`https://youtu.be/WKqxvgXiPM4`) if that saves you time.
 
 Best regards,  
 `wyd` (`kannon007`)  

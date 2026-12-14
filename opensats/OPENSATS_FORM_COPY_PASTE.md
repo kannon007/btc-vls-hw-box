@@ -96,7 +96,7 @@ Milestones & Objective Stop/Go Gates:
 
 ## 5. Demo Video Link Slot
 
-- **Demo Video URL:** `<DEMO_VIDEO_URL>` *(unlisted YouTube / PeerTube / Vimeo link, `<= 2:00` tight cut or `<= 3:00` full cut)*
+- **Demo Video URL:** `https://youtu.be/WKqxvgXiPM4` *(Unlisted 90-second 1080p HD technical walkthrough covering zero-workaround VLS audit, bare-metal Cortex-M7 QEMU, 10/10 red-team + live CLN Regtest, 4-layer KiCad 8 PCB/enclosure renders, and the 6-month / $42k roadmap)*
 - **How to Record in 5 Minutes:** Follow [`DEMO_VIDEO_SCRIPT.md`](./DEMO_VIDEO_SCRIPT.md) and drive the live terminal capture directly via `DEMO_PAUSE=2 bash sim/scripts/demo_record.sh --fast` (or `--with-cln` for live 2-node CLN Regtest), paired with `hardware/renders/pcb_3d_top.png`, `pcb_top.png`, and `enclosure_preview.png`.
 
 ---
@@ -122,6 +122,6 @@ Milestones & Objective Stop/Go Gates:
 1. `[x]` Public GitHub repo live (`https://github.com/kannon007/btc-vls-hw-box`) with 3/3 green CI (`#49209422427`, commit `c89e3c3`) and zero secrets/personal paths.
 2. `[x]` Complete KiCad 8 4-layer PCB (0 ERC/DRC/parity), 1-click per-SKU JLCPCB packs (`jlcpcb_standard_eth/`, `jlcpcb_pro_dual_iso/`), 2D/3D renders, and 20/20 OpenSCAD enclosure STLs published under `CERN-OHL-S v2`.
 3. `[x]` Submit real upstream GitLab MRs for `#575` (`!958`) and `#597` (`!959`) targeting `lightning-signer/validating-lightning-signer:main`.
-4. `[ ]` Record & upload concise 2–3 min demo video using `sim/scripts/demo_record.sh` + `DEMO_VIDEO_SCRIPT.md`, and paste link into `<DEMO_VIDEO_URL>`.
+4. `[x]` Record & upload concise 90-second 1080p HD demo video (`https://youtu.be/WKqxvgXiPM4`).
 5. `[ ]` Send Templates A & B from [`REFERENCE_OUTREACH.md`](./REFERENCE_OUTREACH.md) and confirm both written references before submission.
 6. `[ ]` Log in to `https://opensats.org/apply` with GitHub during **Jan 1 – Feb 28, 2027** (target first week of January 2027), paste sections 1–6 above, attach/link full [`GRANT_PROPOSAL_2027Q1.md`](./GRANT_PROPOSAL_2027Q1.md) & [`BUDGET_AND_MILESTONES.md`](./BUDGET_AND_MILESTONES.md), and submit.
