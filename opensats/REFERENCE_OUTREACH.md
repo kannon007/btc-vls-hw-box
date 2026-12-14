@@ -4,7 +4,9 @@ OpenSats requires **two written technical references** from respected contributo
 
 - **Public Repository:** [https://github.com/kannon007/btc-vls-hw-box](https://github.com/kannon007/btc-vls-hw-box)
 - **Live 3/3 Green GitHub Actions CI Run (commit `c89e3c3`):** [https://github.com/kannon007/btc-vls-hw-box/actions/runs/49209422427](https://github.com/kannon007/btc-vls-hw-box/actions/runs/49209422427)
-- **Upstream VLS Issue Status (verified 2026-12-14):** Both `#575` (`remote_hsmd_serial` `clap` v4 immediate exit) and `#597` (`vls-proxy` 128 KiB reply panic) remain **`opened` with `0` open MRs** on `gitlab.com/lightning-signer/validating-lightning-signer`.
+- **Upstream VLS MRs Live (`2026-12-14`):** Both fixes have been submitted upstream to `gitlab.com/lightning-signer/validating-lightning-signer:main`:
+  - `#575` (`remote_hsmd_serial` `clap` v4 immediate exit): [`!958`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958)
+  - `#597` / `#596` (`vls-proxy` 1 MiB bounded signer replies): [`!959`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959)
 
 **Golden Rule of High-Signal Reference Requests:** Never ask a busy maintainer for a reference cold with only an idea. First follow `upstream-patches/MR_SUBMISSION_GUIDE.md` to submit clean upstream GitLab MRs for `#575` and `#597`, wait for them to see the concrete diffs and our live 3/3 green CI repo, and keep the outreach short and zero-pressure.
 
@@ -19,8 +21,8 @@ Hi `<RECIPIENT_NAME>`,
 First, thank you for maintaining Validating Lightning Signer—having an independent validating policy layer in Rust is foundational for sovereign Lightning routing nodes.
 
 We just submitted two targeted upstream Merge Requests addressing open issues confirmed still unresolved as of Dec 2026:
-- **MR for `#575`** (`remote_hsmd_serial` immediate exit under `clap` v4 `contains_id` vs `get_flag`): `<GITLAB_MR_URL>`
-- **MR for `#597` / `#596`** (raising serial proxy reply limit from `128 KiB` to `1 MiB` with bounded decoding): `<GITLAB_MR_URL>`
+- **MR for `#575`** (`remote_hsmd_serial` immediate exit under `clap` v4 `contains_id` vs `get_flag`): `https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958`
+- **MR for `#597` / `#596`** (raising serial proxy reply limit from `128 KiB` to `1 MiB` with bounded decoding): `https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959`
 - Patch set & regression tests also mirrored in our repo: `https://github.com/kannon007/btc-vls-hw-box/tree/main/upstream-patches`
 
 These came out of building **BTC VLS Hardware Box** (`https://github.com/kannon007/btc-vls-hw-box`), a 100% FOSS (`Apache-2.0/MIT` firmware + `CERN-OHL-S v2` hardware) standalone hardware signer purpose-built for **24/7 Core Lightning (CLN)** routing nodes (plus experimental LDK; explicitly no LND claims until upstream hooks exist). It runs real upstream `vls-core v0.15.0-rc.1` (`fcdb7805...`) + `txoo 0.10.0` (`no_std + alloc`, `#![forbid(unsafe_code)]`) with **zero** security-weakening workarounds (`secp-lowmemory`, `tracker_size_workaround`, and `timeless_workaround` strictly disabled).
@@ -41,8 +43,7 @@ We are submitting a **$42,000 USD** application to OpenSats' **Q1 2027 (Jan 1 �
 If you have 10 minutes to glance at the `#575`/`#597` MRs and our repo (`https://github.com/kannon007/btc-vls-hw-box`), we would genuinely appreciate any technical critique—and if you feel the engineering merits it, whether you would be comfortable serving as one of our two technical references for OpenSats. Completely understand if your plate is full; either way, we're happy to iterate on the `#575`/`#597` MRs until they match your exact preferences.
 
 Best regards,  
-`<YOUR_NAME>`  
-`<YOUR_CONTACT>`  
+`wyd` (`kannon007`)  
 `https://github.com/kannon007/btc-vls-hw-box`
 
 ---
@@ -56,7 +57,7 @@ Hi `<RECIPIENT_NAME>`,
 I've followed your work on `<SPECIFIC_CONTRIBUTION>` and wanted to share a 100% FOSS hardware project we built specifically for 24/7 Core Lightning routing node operators: **BTC VLS Hardware Box** (`https://github.com/kannon007/btc-vls-hw-box`, `Apache-2.0/MIT` software + `CERN-OHL-S v2` hardware).
 
 Our goal is to let sovereign CLN operators move private keys and policy validation off internet-facing Linux servers without sacrificing sub-50 ms routing responsiveness or falling back to blind remote signers (explicitly scoped to CLN + experimental LDK; no LND claims until upstream hooks exist):
-- **Drop-in CLN `hsmd` (`vls-hw-proxy`):** Speaks mutually authenticated `Noise_XK_25519_ChaChaPoly_BLAKE2s` over 1500 Vrms galvanically isolated Ethernet (plus an optional 2500 Vrms isolated USB-C Pro SKU), backed by upstream VLS patches for open issues `#575` and `#597` (`<GITLAB_MR_URL>`).
+- **Drop-in CLN `hsmd` (`vls-hw-proxy`):** Speaks mutually authenticated `Noise_XK_25519_ChaChaPoly_BLAKE2s` over 1500 Vrms galvanically isolated Ethernet (plus an optional 2500 Vrms isolated USB-C Pro SKU), backed by upstream VLS MRs for open issues `#575` (`https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958`) and `#597` (`https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959`).
 - **24/7 Routing + Physical Human Authority:** Balanced HTLCs auto-sign within `SimplePolicy`/`VelocityControl`/`TXOO` bounds, while unknown on-chain sweeps, anchor spends, and allowlist/policy updates require verifying exact details on a 2.0" ST7789 screen and pressing mechanical tactile buttons (hardware-locked behind a 3-position `ENFORCING`/`RECOVERY`/`SETUP` switch with `(0,0)=FAULT_HALT`).
 - **Manufacturable Open Hardware (`hardware/`):** Production-polished 4-layer `85.0 × 65.0 mm` KiCad 8 PCB (wide-input `6–36 V` `PPTC+SMBJ36A+FDD5614P PMOS+LM5164` protected power, `CR1220` VBAT RTC, `FM25V10` FRAM + `ATECC608B` anti-rollback, 8 `F.Cu` power pours, 159/159 VRML 3D models), **0 `kicad-cli` ERC/DRC/schematic-parity errors or warnings**, 1-click per-SKU JLCPCB packs (`jlcpcb_standard_eth/` `$31.54` PCBA / `$35.69` total; `jlcpcb_pro_dual_iso/` `$38.39` PCBA / `$42.54` total), OpenSCAD enclosure passing **20/20** worst-case `1.72 mm` / `+0.10 mm` checks, and bit-for-bit reproducible STM32H7 firmware verification (`verify-reproducible.sh` + locked `rust:1.88.0-bookworm` `Dockerfile`).
 - **Live Proof Before Hardware Spend (3/3 Green CI on commit `c89e3c3`):** Verified live at `https://github.com/kannon007/btc-vls-hw-box/actions/runs/49209422427` and in `sim/reports/latest_benchmark.json` — bare-metal Cortex-M7 QEMU (`17.53 ms` commit sign, `100` channels in `618.4 KiB` peak heap), live `bitcoind v28.1.0` + CLN `v25.02.2` Regtest (**8/8 PASS**), 1,000-HTLC Noise XK stress (`P50 = 0.890 ms` / `P99 = 15.671 ms`, `602.5 ops/s`, RSS `18,532 -> 19,400 KB`, 100-block deep reorg), and **10/10** adversarial host-compromise vectors (FRAM rollback hard-halt, `128/128` mid-commit tearing cuts, Superblock A/B bitflip fallback/halt).
@@ -66,8 +67,7 @@ We are preparing a **$42,000 USD** OpenSats General Fund application for the **Q
 Would you be open to skimming our threat model (`docs/SECURITY_THREAT_MODEL.md`) and hardware renders (`hardware/renders/pcb_3d_top.png`), and—if it meets your bar—providing a brief written reference for our OpenSats application? Happy to share our 2-minute screencast of the live QEMU + adversarial rollback-halt + CLN Regtest demo if that saves you time.
 
 Best regards,  
-`<YOUR_NAME>`  
-`<YOUR_CONTACT>`  
+`wyd` (`kannon007`)  
 `https://github.com/kannon007/btc-vls-hw-box`
 
 ---

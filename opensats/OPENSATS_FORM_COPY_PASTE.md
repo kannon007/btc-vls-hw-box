@@ -13,7 +13,11 @@
   `https://github.com/kannon007/btc-vls-hw-box`
 
 - **Live CI / Verification Proof URL:**
-  `https://github.com/kannon007/btc-vls-hw-box/actions/runs/49209422427` *(3/3 jobs green on commit `c89e3c3`)*
+  `https://github.com/kannon007/btc-vls-hw-box/actions/runs/49216091786` *(3/3 jobs green)*
+
+- **Upstream VLS Merge Requests (Live on GitLab):**
+  - `#575` (`clap` v4 `remote_hsmd_serial` fix): `https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958`
+  - `#597` / `#596` (`1 MiB` bounded signer replies + `log_reply!` fix): `https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959`
 
 - **Open-Source Licenses:**
   - Software (`firmware/`, `bridge/`, `sim/`, `upstream-patches/`): **Apache-2.0 OR MIT**
@@ -103,7 +107,7 @@ Milestones & Objective Stop/Go Gates:
   - Name & Handle: `<REF1_NAME_AND_HANDLE>`
   - Email / Contact: `<REF1_CONTACT>`
   - Outreach Template: Template A in [`REFERENCE_OUTREACH.md`](./REFERENCE_OUTREACH.md) (after submitting `#575` & `#597` MRs via `upstream-patches/MR_SUBMISSION_GUIDE.md`)
-  - Status: `[ ] MRs submitted  [ ] Outreach sent  [ ] Reference confirmed`
+- **Status:** `[x] MRs submitted (!958, !959)  [ ] Outreach sent  [ ] Reference confirmed`
 
 - **Reference 2 (CLN Routing Operator / Open-Hardware Contributor):**
   - Name & Handle: `<REF2_NAME_AND_HANDLE>`
@@ -117,7 +121,7 @@ Milestones & Objective Stop/Go Gates:
 
 1. `[x]` Public GitHub repo live (`https://github.com/kannon007/btc-vls-hw-box`) with 3/3 green CI (`#49209422427`, commit `c89e3c3`) and zero secrets/personal paths.
 2. `[x]` Complete KiCad 8 4-layer PCB (0 ERC/DRC/parity), 1-click per-SKU JLCPCB packs (`jlcpcb_standard_eth/`, `jlcpcb_pro_dual_iso/`), 2D/3D renders, and 20/20 OpenSCAD enclosure STLs published under `CERN-OHL-S v2`.
-3. `[ ]` Submit real upstream GitLab MRs for `#575` and `#597` using `upstream-patches/MR_SUBMISSION_GUIDE.md` (mid-December 2026).
+3. `[x]` Submit real upstream GitLab MRs for `#575` (`!958`) and `#597` (`!959`) targeting `lightning-signer/validating-lightning-signer:main`.
 4. `[ ]` Record & upload concise 2–3 min demo video using `sim/scripts/demo_record.sh` + `DEMO_VIDEO_SCRIPT.md`, and paste link into `<DEMO_VIDEO_URL>`.
 5. `[ ]` Send Templates A & B from [`REFERENCE_OUTREACH.md`](./REFERENCE_OUTREACH.md) and confirm both written references before submission.
 6. `[ ]` Log in to `https://opensats.org/apply` with GitHub during **Jan 1 – Feb 28, 2027** (target first week of January 2027), paste sections 1–6 above, attach/link full [`GRANT_PROPOSAL_2027Q1.md`](./GRANT_PROPOSAL_2027Q1.md) & [`BUDGET_AND_MILESTONES.md`](./BUDGET_AND_MILESTONES.md), and submit.
