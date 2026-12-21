@@ -7,8 +7,11 @@
 [![CI](https://github.com/kannon007/btc-vls-hw-box/actions/workflows/ci.yml/badge.svg)](https://github.com/kannon007/btc-vls-hw-box/actions/workflows/ci.yml)
 [![Firmware License](https://img.shields.io/badge/software-Apache--2.0%20%2F%20MIT-blue.svg)](LICENSE-APACHE)
 [![Hardware License](https://img.shields.io/badge/hardware-CERN--OHL--S%20v2-green.svg)](hardware/LICENSE-CERN-OHL-S-v2)
+[![Demo Video](https://img.shields.io/badge/demo-90s%20HD%20Walkthrough-FF0000.svg)](https://youtu.be/WKqxvgXiPM4)
 
-**Repository:** [https://github.com/kannon007/btc-vls-hw-box](https://github.com/kannon007/btc-vls-hw-box)
+**Repository:** [https://github.com/kannon007/btc-vls-hw-box](https://github.com/kannon007/btc-vls-hw-box) · **90s HD Demo:** [YouTube](https://youtu.be/WKqxvgXiPM4) / [Release MP4 (`v0.1.0-demo`)](https://github.com/kannon007/btc-vls-hw-box/releases/tag/v0.1.0-demo) · **Upstream VLS MRs:** [`!958` (`#575`)](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958) & [`!959` (`#597`)](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959)
+
+[![BTC VLS Hardware Box — 90s Walkthrough Preview](docs/assets/demo_preview.gif)](https://youtu.be/WKqxvgXiPM4)
 
 ---
 

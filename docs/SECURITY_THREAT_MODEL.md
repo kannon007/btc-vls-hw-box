@@ -118,3 +118,34 @@ We explicitly document what Rev 1.0 **does not** defend against so node operator
 3. **Host Availability / Liveness Denial (DoS):** A compromised CLN host can always crash itself, refuse to broadcast valid force-closes, or drop packets. VLS protects **fund safety**, not host uptime — operators should run independent watchtowers alongside VLS.
 4. **TXOO Oracle Trust Minimization:** While TXOO eliminates trusting the host's `bitcoind` for UTXO spend proofs, operators should run their own independent TXOO oracle (or threshold multi-oracle quorum) rather than relying on a single third-party oracle.
 5. **No LND Support in V1:** Operators running LND cannot achieve VLS policy validation with this device until upstream LND + VLS signing hooks exist.
+
+---
+
+## 6. Closed Silicon & Fixed-Function Hardware TCB Disclosure
+
+To avoid hiding closed components behind generic "open-source hardware" marketing, every silicon IC in Rev 1.0 is enumerated with its exact trust boundary and closed-firmware exposure:
+
+| Component | Role | Closed Firmware / Mask ROM Exposure | Trust Boundary & Mitigation |
+| :--- | :--- | :--- | :--- |
+| **STM32H743VIT6** (Cortex-M7) | Main MCU executing `vls-core`, `txoo`, `HardwareApprover` | ST factory immutable Mask BootROM (used only when `BOOT0=1` bootloader pin is asserted) | **Zero DDR training blobs, zero Linux kernel, zero Wi-Fi/BT/RF silicon.** Production firmware boots directly from internal 2 MiB ECC Flash (`BOOT0=0`), with reproducible SHA-256 builds (`sim/reproducible/`). |
+| **ATECC608B-SSHDA** | Hardware monotonic anti-rollback counter, wrapped root secret & TRNG supplement | Microchip proprietary closed-source Secure Element firmware | Does **not** execute Lightning policy or secp256k1 signing; cannot forge arbitrary Bitcoin transactions without MCU firmware collusion. Rev 2.0 reserves STM32H7 `SPI3` (`PC10`/`PC11`/`PC12`/`PA15`) to migrate to open-architecture **Tropic Square TROPIC01**. |
+| **FM25V10-GTR** (128 KiB SPI FRAM) | Atomic A/B Ping-Pong hot state storage | Pure passive ferroelectric memory (no mutable controller firmware) | Every record is CRC32-checked and bound to `signer_id` + ATECC608B monotonic counter (`active_sb.se_counter == active_sb.generation`). |
+| **W25Q64JVSIQ** (64 Mbit QSPI NOR) | Encrypted cold channel spill & OTA staging | Fixed flash memory controller | Untrusted external storage: all cold snapshots are ChaCha20-Poly1305 authenticated with SIV-derived nonces and per-snapshot subkeys; tampering or replay triggers boot halt. |
+| **LAN8720AI** + **HR911105A** | 10/100 RMII Ethernet PHY + 1500 Vrms magnetics | Fixed-function Ethernet PHY (no user-programmable MCU) | Strictly **outside** the cryptographic trust boundary: all bytes traversing RMII are end-to-end authenticated and encrypted inside `Noise_XK_25519_ChaChaPoly_BLAKE2s`. |
+| **ADuM3160BRWZ** + **B0505S-1WR3** *(Pro SKU)* | 2500 Vrms digital USB isolator + isolated DC/DC | Fixed-function galvanic isolator (no protocol firmware) | Electrical isolation only (`>= 2.60 mm` 4-layer PCB moat); all USB CDC bytes remain wrapped in COBS-CRC32 + Noise XK. |
+| **ST7789V** (2.0" IPS Display) | Human confirmation screen | Fixed-function LCD driver IC | Output-only SPI peripheral; cannot read keys or forge mechanical GPIO button presses (`PA0`/`PB0`/`PB1`/`PC5`). |
+
+---
+
+## 7. Dead-Board Disaster Recovery & Hardware Replacement Runbook
+
+A 24/7 hardware box can suffer permanent electrical, power-rail, or IC failure after months or years in production. Because Lightning channel states are **strictly stateful and penalty-bearing**, operators MUST follow one of two explicit recovery paths depending on whether replicated VLS state backups exist:
+
+1. **Path A — Full State Restoration (Recommended for 24/7 Routing Nodes: Seed + Encrypted `lightning-storage-server` / LSS):**
+   - **Preparation:** Stamp the 24-word BIP-39 root seed onto steel during initial `SETUP`, and run a secondary encrypted `lightning-storage-server` (LSS) instance (self-hosted or independent cloud replica) receiving HMAC-authenticated, monotonically versioned VLS state updates alongside local FRAM commits.
+   - **Recovery:** Slide the replacement Rev 1.0/1.1 hardware box to physical `SETUP` -> restore the 24-word seed -> import the latest verified LSS state (`generation >= last_committed`) and initialize the new board's ATECC608B counter to that generation -> verify paired host Noise XK pubkey -> switch to `ENFORCING`. Routing resumes safely with zero revoked-state penalty exposure.
+2. **Path B — Seed-Only Emergency Recovery (No LSS State Backup Available):**
+   - **HARD SAFETY RULE:** **NEVER** restore a seed-only backup onto a replacement box and attempt to resume live HTLC routing on existing channels. Without the latest commitment/revocation state, signing a stale commitment triggers a peer justice transaction (100% channel balance loss).
+   - **Safe Procedure:** Boot the replacement box with the 24-word seed in physical **`RECOVERY`** mode (where routine HTLC/commitment signing stays disabled and only verified on-chain sweeps are permitted) -> use CLN Static Channel Backups (`emergencyrecover` / `option_data_loss_protect`) so peers unilaterally force-close with their latest commitment transactions -> wait for CSV timelocks -> verify exact sweep amounts and destination cold addresses on the 2.0" ST7789 screen and approve each sweep with the mechanical `CONFIRM` button.
+3. **Single-Active-Signer Invariant & Decommissioning:**
+   - Never run two hardware boxes simultaneously on the same Lightning seed (split-brain active/active signing violates monotonic anti-rollback). Before RMA or disposal of a damaged board, physically destroy or erase `FM25V10` FRAM, `W25Q64JV` NOR, and `ATECC608B` (and destroy the MCU if RDP Level 2 was not fused).
