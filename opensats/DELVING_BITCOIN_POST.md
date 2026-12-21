@@ -37,7 +37,7 @@ Most embedded VLS experiments (`vls-signer-stm32` on STM32F413) have historicall
 4. **Hardware & Honest TCB Disclosure (`CERN-OHL-S v2`):**
    - `85 × 65 mm` 4-layer KiCad 8 PCB (0 ERC/DRC/schematic-parity errors), `1500 Vrms` Ethernet + optional `2500 Vrms` USB-C isolation moat (`>= 2.60 mm` all 4 layers), 4-stage `6–36 V` protected power (`PPTC + SMBJ36A + PMOS + LM5164`), 2.0" ST7789 + 4 tactile buttons + physical 3-position `ENFORCING / RECOVERY / SETUP` slide switch (`(0,0) = FAULT_HALT`), and parametric OpenSCAD enclosure (`20/20` worst-case `1.72 mm` checks).
    - Verified JLCPCB BOM: **`$35.69`** (Standard ETH) / **`$42.54`** (Pro Dual-Isolated).
-   - Full per-IC closed-silicon disclosure (`ATECC608B` monotonic counter endurance trade-off + Rev 2.0 `SPI3` reservation for `TROPIC01`) and dead-board disaster recovery runbook (LSS state restore vs seed-only `RECOVERY` emergency sweep) are in `docs/SECURITY_THREAT_MODEL.md`.
+   - Full per-IC closed-silicon disclosure (`ATECC608B` monotonic counter endurance trade-off + Rev 2.0 `SPI3` reservation for `TROPIC01`), dead-board disaster recovery runbook (LSS state restore vs seed-only `RECOVERY` emergency sweep), and our honest PQAI / BIP-360 forward path (onboard 8 MiB QSPI XIP headroom for relocating the `1,088 KiB` `secp256k1` tables, versioned Noise XK transport for future hybrid PQ handshakes, and hardware anti-rollback directly applicable to future stateful PQ signatures) are documented in `docs/SECURITY_THREAT_MODEL.md`.
 
 ### Three Design Questions Where I'd Love Community Critique
 
