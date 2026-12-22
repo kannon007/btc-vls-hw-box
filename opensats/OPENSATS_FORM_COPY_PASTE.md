@@ -15,9 +15,9 @@
 - **Live CI / Verification Proof URL:**
   `https://github.com/kannon007/btc-vls-hw-box/actions/runs/49216091786` *(3/3 jobs green)*
 
-- **Upstream VLS Merge Requests (Live on GitLab):**
-  - `#575` (`clap` v4 `remote_hsmd_serial` fix): `https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958`
-  - `#597` / `#596` (`1 MiB` bounded signer replies + `log_reply!` fix): `https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959`
+- **Upstream VLS Contributions (Verified on GitLab):**
+  - `#575` (`clap` v4 `remote_hsmd_serial` fix): [`!958`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958) — **APPROVED & MERGED into upstream `main` (`80869ed4`, closing `#575`)**
+  - `#597` / `#596` (bounded replies & watch pagination): [`#597`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/work_items/597) — maintainer adopted our embedded `no_std` recommendation (`256 KiB` reply ceiling + monotonic `watch_version: u64` + `last_known_version` instead of signer-side snapshots); initial [`!959`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959) closed cleanly in favor of the coordinated 4-step split.
 
 - **Open-Source Licenses:**
   - Software (`firmware/`, `bridge/`, `sim/`, `upstream-patches/`): **Apache-2.0 OR MIT**
@@ -107,7 +107,7 @@ Milestones & Objective Stop/Go Gates:
   - Name & Handle: `<REF1_NAME_AND_HANDLE>`
   - Email / Contact: `<REF1_CONTACT>`
   - Outreach Template: Template A in [`REFERENCE_OUTREACH.md`](./REFERENCE_OUTREACH.md) (after submitting `#575` & `#597` MRs via `upstream-patches/MR_SUBMISSION_GUIDE.md`)
-- **Status:** `[x] MRs submitted (!958, !959)  [ ] Outreach sent  [ ] Reference confirmed`
+- **Status:** `[x] MR !958 MERGED (80869ed4) & #597 spec adopted  [x] Outreach sent  [ ] Reference confirmed`
 
 - **Reference 2 (CLN Routing Operator / Open-Hardware Contributor):**
   - Name & Handle: `<REF2_NAME_AND_HANDLE>`
@@ -121,7 +121,7 @@ Milestones & Objective Stop/Go Gates:
 
 1. `[x]` Public GitHub repo live (`https://github.com/kannon007/btc-vls-hw-box`) with 3/3 green CI (`#49209422427`, commit `c89e3c3`) and zero secrets/personal paths.
 2. `[x]` Complete KiCad 8 4-layer PCB (0 ERC/DRC/parity), 1-click per-SKU JLCPCB packs (`jlcpcb_standard_eth/`, `jlcpcb_pro_dual_iso/`), 2D/3D renders, and 20/20 OpenSCAD enclosure STLs published under `CERN-OHL-S v2`.
-3. `[x]` Submit real upstream GitLab MRs for `#575` (`!958`) and `#597` (`!959`) targeting `lightning-signer/validating-lightning-signer:main`.
+3. `[x]` Submit real upstream GitLab contributions: MR `!958` (`#575`) **MERGED into `main` (`80869ed4`)**, and embedded `watch_version: u64` pagination architecture adopted in `#597`.
 4. `[x]` Record & upload concise 90-second 1080p HD demo video (`https://youtu.be/WKqxvgXiPM4`).
 5. `[ ]` Send Templates A & B from [`REFERENCE_OUTREACH.md`](./REFERENCE_OUTREACH.md) and confirm both written references before submission.
 6. `[ ]` Log in to `https://opensats.org/apply` with GitHub during **Jan 1 – Feb 28, 2027** (target first week of January 2027), paste sections 1–6 above, attach/link full [`GRANT_PROPOSAL_2027Q1.md`](./GRANT_PROPOSAL_2027Q1.md) & [`BUDGET_AND_MILESTONES.md`](./BUDGET_AND_MILESTONES.md), and submit.

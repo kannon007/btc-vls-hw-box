@@ -14,7 +14,7 @@ Over the past few weeks I built and locally verified **BTC VLS Hardware Box (Rev
 
 - **Repo & 3/3 Green CI:** https://github.com/kannon007/btc-vls-hw-box
 - **90-Second HD Walkthrough:** https://youtu.be/WKqxvgXiPM4 (also attached as MP4 in release `v0.1.0-demo`)
-- **Upstream VLS Contributions:** [`!958`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958) (`#575` `clap` v4 fix in `remote_hsmd_serial`) and [`!959`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/959) (`#597` large signer reply / bounded decoding — now collaborating in `#597` on the paginated watch-set architecture)
+- **Upstream VLS Contributions:** [`!958`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/merge_requests/958) (`#575` `clap` v4 fix in `remote_hsmd_serial` — **merged into upstream `main`**, commit `80869ed4`) and [`#597`](https://gitlab.com/lightning-signer/validating-lightning-signer/-/work_items/597) (collaborated with maintainers to finalize the `256 KiB` bounded reply + monotonic `watch_version: u64` paginated watch-set architecture)
 
 ### Why Share This Here?
 Most embedded VLS experiments (`vls-signer-stm32` on STM32F413) have historically had to turn on security-weakening or slow workarounds (`secp-lowmemory` at ~1.5 s/sign, `tracker_size_workaround`, `timeless_workaround`, and FAT32 microSD storage without monotonic anti-rollback). I wanted to empirically test whether real upstream `vls-core v0.15.0-rc.1` + `txoo 0.10.0` (`no_std + alloc`, `#![forbid(unsafe_code)]`) fits inside a **radio-free STM32H743VIT6** (480 MHz Cortex-M7, 2 MiB ECC Flash, 1 MiB SRAM) with **zero forbidden workarounds** before spending money on silicon.
